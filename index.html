@@ -249,6 +249,29 @@ dialog{max-height:calc(100dvh - 20px);overflow:auto}
 .app-shell .plots .empty-plot .plot-art-frame .plot-art{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
 
 .plant-art-wrap>svg.affliction-layer{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none;pointer-events:none;z-index:3;overflow:visible;filter:none}
+
+/* Seed selection stays compact, without changing nursery or plant card layouts. */
+.app-shell .destination-view>.seed-picker-panel{padding:8px 10px;margin:0 0 9px;border-radius:13px;container:seed-picker / inline-size}
+.seed-picker-panel .market-heading{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);align-items:center;gap:8px;margin:0}
+.seed-picker-panel .seed-picker-title{min-width:0;display:flex;flex-direction:column;gap:2px}
+.seed-picker-panel .market-heading h2{font-size:18px;line-height:1.1;margin:0;white-space:nowrap}
+.seed-picker-panel .results-count{font-size:11px;line-height:1.2;margin:0}
+.seed-picker-panel .seed-picker-actions{display:flex;align-items:center;gap:6px;min-width:0}
+.seed-picker-panel .seed-picker-actions button{padding:6px 9px;min-height:36px;font-size:12px;line-height:1.15;white-space:nowrap;border-radius:9px}
+.seed-picker-panel .market-controls{display:grid;grid-template-columns:minmax(110px,1fr) minmax(82px,auto);align-items:center;gap:6px;min-width:0;width:100%;margin:0}
+.seed-picker-panel .market-controls input[type=search],.seed-picker-panel .market-controls select{width:100%;min-width:0;max-width:100%;min-height:36px;height:36px;font-size:13px;line-height:1.2;padding:6px 8px;border-radius:9px}
+.seed-picker-panel .market-controls select{max-width:155px;padding-right:20px}
+@container seed-picker (max-width:590px){
+ .seed-picker-panel .market-heading{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .seed-picker-panel .market-controls{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(90px,36%)}
+ .seed-picker-panel .market-controls select{max-width:none}
+}
+@container seed-picker (max-width:310px){
+ .seed-picker-panel .market-heading h2{font-size:16px}
+ .seed-picker-panel .seed-picker-actions button{font-size:11px;padding:5px 6px}
+ .seed-picker-panel .seed-picker-actions{gap:4px}
+}
+
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="ornamentEditor" aria-label="Arrange decorations" oncancel="event.preventDefault();closeOrnaments()"></dialog><dialog id="layoutEditor" aria-label="Organize garden plots" oncancel="event.preventDefault();closeLayoutEditor()"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -1032,12 +1055,12 @@ function render(){
  }else if(tab==='Satchel')renderSatchel(v);
  else if(tab==='Commissions')renderCommissions(v);
  else if(tab==='Market'){
-  v.innerHTML=`<div class="panel" ${seedTarget?'hidden':''}><h2>Garden supplies</h2><div id="supplyMarket" class="supply-market"></div></div><div class="panel"><div class="market-heading"><h2>${seedTarget?'Choose a seed':'Seed & plant nursery'}</h2>${seedTarget?`<button class="secondary" onclick="tab=seedTarget.room;seedTarget=null;render()">Back to ${seedTarget.room==='Indoor'?'indoor plants':'garden'}</button><button onclick="seedTarget=null;marketQuery='';marketFilter='All';render()">Visit Market</button>`:''}<div class="market-controls"><input id="seedSearch" type="search" aria-label="Search plants" placeholder="Find a plant…" oninput="setMarketSearch(this.value)"><select id="filter" aria-label="Plant category" onchange="setMarketFilter(this.value)"><option>All</option>${groups.map(g=>`<option>${g[0]}</option>`).join('')}</select></div></div><div id="marketCount" class="results-count"></div></div><div class="shop" id="stock"></div><div class="market-more" id="marketMore"><button onclick="moreSeeds()">Show more plants</button></div>`;
+  v.innerHTML=`<div class="panel" ${seedTarget?'hidden':''}><h2>Garden supplies</h2><div id="supplyMarket" class="supply-market"></div></div><div class="panel ${seedTarget?'seed-picker-panel':''}"><div class="market-heading">${seedTarget?`<div class="seed-picker-title"><h2>Choose a seed</h2><div id="marketCount" class="results-count" aria-live="polite"></div></div><div class="seed-picker-actions"><button class="secondary" onclick="tab=seedTarget.room;seedTarget=null;render()">${seedTarget.room==='Indoor'?'Back indoors':'Back to garden'}</button><button aria-label="Visit Market" onclick="seedTarget=null;marketQuery='';marketFilter='All';render()">Market</button></div>`:'<h2>Seed &amp; plant nursery</h2>'}<div class="market-controls"><input id="seedSearch" type="search" aria-label="Search plants" placeholder="Find a plant…" oninput="setMarketSearch(this.value)"><select id="filter" aria-label="Plant category" onchange="setMarketFilter(this.value)"><option>All</option>${groups.map(g=>`<option>${g[0]}</option>`).join('')}</select></div></div>${seedTarget?'':'<div id="marketCount" class="results-count"></div>'}</div><div class="shop" id="stock"></div><div class="market-more" id="marketMore"><button onclick="moreSeeds()">Show more plants</button></div>`;
   $('seedSearch').value=marketQuery;$('filter').value=marketFilter;renderSupplies();market();
  }else if(tab==='Decor')renderDecor();
  else if(tab==='Journal'){renderCollection(v);
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 52 · Watercolor infestation overlays</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 53 · Compact seed picker</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}
@@ -1048,7 +1071,7 @@ function market(){
  const needle=marketQuery.trim().toLowerCase(),matches=catalog.filter(d=>(!seedTarget||(growingAreas(d).includes(seedTarget.room)&&(d.id==='0-40'||seedCount(d.id)>0)))&&(f==='All'||d.group===f)&&(!needle||d.name.toLowerCase().includes(needle)));
  if(seedTarget)matches.sort((a,b)=>Number(seedCount(b.id)>0)-Number(seedCount(a.id)>0));
  const visible=matches.slice(0,marketLimit);
- $('marketCount').textContent=`Showing ${visible.length} of ${matches.length} plants`;
+ $('marketCount').textContent=seedTarget?(visible.length===matches.length?`${matches.length} ${matches.length===1?'plant':'plants'}`:`${visible.length} of ${matches.length} plants`):`Showing ${visible.length} of ${matches.length} plants`;
  $('marketMore').style?$('marketMore').style.display=matches.length>visible.length?'flex':'none':null;
  $('stock').innerHTML=visible.length?visible.map(d=>`<article><div class="seed-art">${art(d)}</div><div class="seed-title"><strong>${d.name}</strong><span class="rarity tier-${d.tier}">${rarityNames[d.tier]}</span></div><p class="seed-botany">${d.botany.taxon}</p><div class="seed-meta"><span>${duration(d.time)} to grow</span><span>Water ${d.moisture.min}–${d.moisture.max}%</span><span>Fertilizer ${d.feeding.min}–${d.feeding.max}%</span></div><div class="seed-finance"><div><small>Healthy sale</small><b>${d.payout.toLocaleString()}</b></div><div><small>Profit before care</small><b class="profit">+${(d.payout-d.price).toLocaleString()}</b></div></div>${colorChoices(d).length?`<p class="seed-colors">3 bloom colors · ${usesEarlyColor(d)?'early bloom':'maturity'}</p>`:''}${d.id==='0-40'?`<div class="free-seed-note">Free to plant · not stored in satchel</div>${seedTarget?`<button class="plant-from-bag" onclick="plantSelected('${d.id}')">Plant free</button>`:''}`:`<div class="seed-cost"><span>In satchel</span><b>${seedCount(d.id)}</b></div>${seedTarget?'':quantityButtons('buySeed',d.id,d.price)}${seedTarget?`<button class="plant-from-bag" onclick="plantSelected('${d.id}')" ${seedCount(d.id)?'':'disabled'}>${uiIcon('seed')}Plant seed</button>`:''}`}</article>`).join(''):seedTarget?'<div class="panel empty-results">No matching seeds in your satchel. Visit the market to purchase seeds.</div>':'<div class="panel empty-results">No plants match your search.</div>';
 }

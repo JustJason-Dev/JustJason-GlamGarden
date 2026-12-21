@@ -74,6 +74,28 @@ button.toss-button{background:linear-gradient(165deg,#d58e7288,#9c4c3d99),var(--
 @media(max-width:820px){.app-shell .tab-bar nav button{padding:7px 10px;gap:4px}.app-shell .tab-bar .action-icon{width:25px;height:25px}}
 @media(max-width:560px){.app-shell .tab-bar{gap:4px;padding:1px 0 3px}.app-shell .tab-bar nav{gap:5px;padding:4px 2px 6px}.app-shell .tab-bar nav button{min-width:47px;padding:5px 6px;gap:2px;font-size:10px}.app-shell .tab-bar nav .action-icon{width:23px;height:23px}.app-shell .garden-tools .action-icon{width:19px;height:19px}.app-shell .garden-tools button{white-space:normal}.empty-plot .plot-art{height:110px}.empty-plot strong{font-size:12px}.care-grid button .action-icon{width:20px;height:20px}}
 
+
+/* Responsive tab layout: no horizontal clipping or overlapping balance. */
+.app-shell .tab-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.app-shell .tab-bar nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1 1 620px;max-width:100%;min-width:0;overflow:visible;gap:7px;padding:5px 3px 7px}
+.app-shell .tab-bar nav button{min-width:0;width:100%;justify-content:center;padding:8px 6px;gap:4px;white-space:normal;line-height:1.2;font-size:13px}
+.app-shell .tab-bar nav button span{min-width:0;overflow-wrap:anywhere}
+.app-shell .tab-bar #coins{flex:0 1 auto;max-width:100%;margin-left:auto;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1000px){
+ .app-shell .tab-bar nav{flex-basis:490px;gap:6px}
+ .app-shell .tab-bar nav button{flex-direction:column;gap:3px;padding:6px 4px;font-size:12px}
+ .app-shell .tab-bar .action-icon{width:25px;height:25px}
+}
+@media(max-width:560px){
+ .app-shell .tab-bar nav{flex:1 1 100%;gap:5px}
+ .app-shell .tab-bar nav button{padding:5px 2px;font-size:11px}
+ .app-shell .tab-bar{gap:3px}
+ .app-shell .tab-bar #coins{padding:5px 8px}
+}
+@media(max-width:360px){
+ .app-shell .tab-bar nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app-shell .tab-bar nav button{flex-direction:row;gap:4px}
+}
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -529,7 +551,7 @@ function render(){
  if(changedTab){
   $('nav').innerHTML=tabs.map(([t,symbol])=>`<button class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="tab='${t}';render()">${uiIcon(symbol)}<span>${t}</span></button>`).join('');
   lastNavTab=tab;
-  const active=$('nav').querySelector?.('.active');active?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+  // All navigation tabs remain visible; no automatic horizontal scrolling needed.
  }
  const v=$('view'),shell=$('appShell'),growing=tab==='Garden'||tab==='Indoor';
  if(growing)sceneArea=tab;
@@ -548,7 +570,7 @@ function render(){
   const unlocked=catalog.filter(d=>S.seen.includes(d.id)).length;
   v.innerHTML=`<div class="panel"><h2>Botanical journal</h2><div class="journal-progress"><strong>${unlocked} / ${catalog.length} discovered</strong><small>Mature a plant to discover it.</small></div><div class="meter"><i style="width:${unlocked/catalog.length*100}%"></i></div></div>${groups.map(([name])=>`<section class="journal-group"><h3>${name}</h3><div class="journal-grid">${catalog.filter(d=>d.group===name).map(d=>{const found=S.seen.includes(d.id);return `<div class="journal-entry ${found?'discovered':''}"><span class="journal-mark" aria-label="${found?'Discovered':'Not discovered'}">${found?'✓':'○'}</span><div><strong>${d.name}</strong><small>${duration(d.time)} · ${rarityNames[d.tier]}</small></div></div>`}).join('')}</div></section>`).join('')}`;
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 37 · Refined coin</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 39 · Simplified care guides</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}
@@ -577,7 +599,7 @@ function inspect(key){
  ${p.pestShield>0||p.weedShield>0?`<p class="muted">${p.pestShield>0?'Pest protection: '+duration(p.pestShield)+'. ':''}${p.weedShield>0?'Weed protection: '+duration(p.weedShield)+'.':''}</p>`:''}
  ${p.ill?`<p class="care-warning">${p.ill} · ${infestationNames[infestationStage(p.illAge)]} · ${Math.round(infestationGrowth[infestationStage(p.illAge)]*100)}% growth before other care effects. Treat before the infestation worsens.</p>`:''}
  ${p.water<d.moisture.min||p.water>d.moisture.max?`<p class="${waterState(d,p)?'care-warning':'muted'}">${waterState(d,p)||'Water outside ideal range: growth is slower.'}</p>`:''}
- <details class="fertilizer-guide"><summary>Plant care guide</summary><p><em>${d.botany.taxon}</em> · ${d.botany.tip}</p><p>Game percentages and risk rates are tuned for play, not real-world readings. ${d.botany.source?`<a href="${d.botany.source}" target="_blank" rel="noopener noreferrer">Botanical reference</a>`:'Fictional plant inspired by real species.'}</p><p>Water below ${d.moisture.dry}% or above ${d.moisture.wet}% damages this species. Mild infestations get worse after 12, 24 and 48 hours. Treatments protect against the same infestation for 24 hours.</p><p>Fertilizer above ${d.feeding.burn}% damages this species. ${d.feeding.critical===0?'This species needs little or no added fertilizer.':'Below '+d.feeding.critical+'% fertilizer damages health.'} Weeds use fertilizer faster.</p></details>
+ <details class="fertilizer-guide"><summary>Plant care guide</summary><p><em>${d.botany.taxon}</em></p><p><strong>Water:</strong> Ideal ${d.moisture.min}–${d.moisture.max}%. Damage below ${d.moisture.dry}% or above ${d.moisture.wet}%.</p><p><strong>Fertilizer:</strong> Ideal ${d.feeding.min}–${d.feeding.max}%. Damage ${d.feeding.critical>0?'below '+d.feeding.critical+'% or ':''}above ${d.feeding.burn}%.</p></details>
  <div class="care-grid"><div><button onclick="care('water')">${uiIcon('water')}Water Plant</button><small>Free · moisture +20 (max 200%)</small></div><div><button onclick="care('drain')">${uiIcon('drain')}Remove Excess Water</button><small>Free · moisture −25 points</small></div>
  ${[['fertilizer','Fertilize',d.feeding.burn<=10?'Not needed; fertilizer can damage this plant. +20 points.':`Fertilizer +${d.feeding.dose} points (max 200%).`],['pest','Apply Pest Killer','Removes pests · 24h protection.'],['weed','Apply Weed Killer','Removes weeds · 24h protection.']].map(([id,label,desc])=>`<div><button class="supply-action" onclick="care('${id}')"><img src="art/care/${supplyCatalog[id].art}.png" alt="">${label}</button><small>${S.supplies[id]} in bag · ${desc}</small></div>`).join('')}
  <div><button class="secondary" onclick="openSupplies()">${uiIcon('market')}Buy Supplies</button><small>Visit the market to restock.</small></div>

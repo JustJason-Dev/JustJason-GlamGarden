@@ -309,6 +309,13 @@ dialog{max-height:calc(100dvh - 20px);overflow:auto}
 .app-shell .garden-tools .action-icon{width:18px;height:18px}
 .app-shell .garden-tools .garden-pager{margin-right:0}
 .app-shell .garden-tools .plot-count{font-size:11px;padding:4px 6px}
+
+.app-shell .garden-page>.plots.free-plots{position:relative;display:block;overflow:visible}
+.app-shell .garden-page>.plots.free-plots>.free-plot{position:absolute;left:calc(var(--px) * 80%);top:calc(var(--py) * 50%);width:20%;height:50%;margin:0;transform:none;box-sizing:border-box}
+.app-shell .garden-page>.plots.free-plots>.free-plot:hover{transform:none}
+.free-plots.editing>.free-plot{touch-action:none;cursor:grab;outline:1px dashed #e8d4a0;outline-offset:-3px;border-radius:12px;user-select:none}
+.free-plots.editing>.free-plot.dragging{cursor:grabbing;z-index:30;outline:2px solid #e8c36a}
+.free-plots.editing img{-webkit-user-drag:none;pointer-events:none}
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="ornamentEditor" aria-label="Arrange decorations" oncancel="event.preventDefault();closeOrnaments()"></dialog><dialog id="layoutEditor" aria-label="Organize garden plots" oncancel="event.preventDefault();closeLayoutEditor()"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -395,14 +402,14 @@ function normalizePlotSlots(room){
  let next=0;for(const p of unassigned){while(used.has(next))next++;p.plotSlot=next;used.add(next);}
 }
 // Purchased plot IDs remain stable; layout pages only change their presentation.
-function newLayoutPage(background=null){return {cells:Array(PLOTS_PER_PAGE).fill(null),background,ornaments:Array(ORNAMENT_SLOTS).fill(null)}}
+function newLayoutPage(background=null){return {cells:Array(PLOTS_PER_PAGE).fill(null),background,positions:{},ornaments:Array(ORNAMENT_SLOTS).fill(null)}}
 function repairLayout(room){
  const capacity=roomCapacity(room),maxPages=Math.max(1,capacity);
  if(!S.layouts||typeof S.layouts!=='object'||Array.isArray(S.layouts))S.layouts={};
  const raw=Array.isArray(S.layouts[room])?S.layouts[room]:[],used=new Set();
  const pages=raw.slice(0,maxPages).map(p=>{const page=newLayoutPage(typeof p?.background==='string'?p.background:null);
   for(let i=0;i<ORNAMENT_SLOTS;i++){const id=p?.ornaments?.[i];if(typeof id==='string'&&Object.hasOwn(ornamentCatalog,id))page.ornaments[i]=id;}
-  for(let i=0;i<PLOTS_PER_PAGE;i++){const slot=p?.cells?.[i];if(Number.isInteger(slot)&&slot>=0&&slot<capacity&&!used.has(slot)){page.cells[i]=slot;used.add(slot)}}return page});
+  for(let i=0;i<PLOTS_PER_PAGE;i++){const slot=p?.cells?.[i];if(Number.isInteger(slot)&&slot>=0&&slot<capacity&&!used.has(slot)){page.cells[i]=slot;used.add(slot);const pos=p?.positions?.[slot];if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))page.positions[slot]={x:Math.max(0,Math.min(1,pos.x)),y:Math.max(0,Math.min(1,pos.y))}}}return page});
  if(!pages.length)pages.push(newLayoutPage());
  for(let slot=0;slot<capacity;slot++)if(!used.has(slot)){
   let page=pages[Math.min(roomPages[room]||0,pages.length-1)];
@@ -431,7 +438,7 @@ function goGardenPage(page){if(!plotRooms.includes(tab))return;roomPages[tab]=Ma
 function changeGardenPage(direction){if(plotRooms.includes(tab))goGardenPage(currentPage(tab)+direction)}
 let layoutEdit=null;
 function pageOptions(room,selected){return layoutPages(room).map((p,i)=>`<option value="${i}" ${i===selected?'selected':''}>Page ${i+1} / ${pageCount(room)}</option>`).join('')}
-function openLayoutEditor(room){if(!plotRooms.includes(room))return;layoutEdit={room,page:currentPage(room),selected:null};renderLayoutEditor();const dialog=$('layoutEditor');if(!dialog.open)dialog.showModal()}
+function openPageManager(room){if(!plotRooms.includes(room))return;layoutEdit={room,page:currentPage(room),selected:null};renderLayoutEditor();const dialog=$('layoutEditor');if(!dialog.open)dialog.showModal()}
 function closeLayoutEditor(){if(layoutEdit){roomPages[layoutEdit.room]=layoutEdit.page;layoutEdit=null}$('layoutEditor').close();save();render()}
 function selectLayoutPage(page){if(!layoutEdit)return;layoutEdit.page=Math.max(0,Math.min(pageCount(layoutEdit.room)-1,Number(page)||0));renderLayoutEditor()}
 function addLayoutPage(){if(!layoutEdit)return;const room=layoutEdit.room,pages=layoutPages(room);if(pages.length>=Math.max(1,roomCapacity(room)))return msg('Unlock another plot to add more pages.');pages.push(newLayoutPage(decorDefault(room)));layoutEdit.page=pages.length-1;save();renderLayoutEditor()}
@@ -439,7 +446,7 @@ function deleteLayoutPage(){if(!layoutEdit)return;const room=layoutEdit.room,pag
 function moveLayoutSlot(room,slot,page,cell){
  const pages=layoutPages(room),source=slotLocation(room,slot);
  if(!source||!Number.isInteger(page)||!Number.isInteger(cell)||!pages[page]||cell<0||cell>=PLOTS_PER_PAGE)return false;
- const target=pages[page].cells[cell];pages[source.page].cells[source.cell]=target;pages[page].cells[cell]=slot;save();return true;
+ const target=pages[page].cells[cell];delete pages[source.page].positions?.[slot];if(target!==null)delete pages[page].positions?.[target];pages[source.page].cells[source.cell]=target;pages[page].cells[cell]=slot;save();return true;
 }
 function layoutCellClick(cell){
  if(!layoutEdit)return;const {room,page,selected}=layoutEdit,slot=pageCells(room,page)[cell];
@@ -1082,7 +1089,15 @@ function refreshGarden(){
   const color=revealedColor(d,p),colorLabel=label.querySelector('.plant-color');colorLabel.textContent=color||'';colorLabel.hidden=!color;
  });
 }
+
+let freeEdit=null;
+function defaultPlotPoint(cell){return {x:(cell%5)/4,y:cell<5?1:0}}
+function openLayoutEditor(room){if(!plotRooms.includes(room))return;const page=currentPage(room);freeEdit={room,page,positions:JSON.parse(JSON.stringify(layoutPages(room)[page].positions||{}))};render()}
+function finishFreeEdit(confirm){if(!freeEdit)return;const q=freeEdit;if(confirm){layoutPages(q.room)[q.page].positions=q.positions;save()}freeEdit=null;render()}
+function applyFreePlots(){const root=$('view').querySelector('.plots');if(!root||!plotRooms.includes(tab))return;const page=currentPage(tab),cells=pageCells(tab,page),editing=freeEdit?.room===tab&&freeEdit.page===page,positions=editing?freeEdit.positions:layoutPages(tab)[page].positions||{};if(!editing&&!Object.keys(positions).length)return;root.classList.add('free-plots');root.classList.toggle('editing',editing);const nodes=[...root.children].filter(n=>n.matches('.plant,.empty-plot'));cells.filter(x=>x!==null).forEach((slot,i)=>{const el=nodes[i];if(!el)return;const point=positions[slot]||defaultPlotPoint(cells.indexOf(slot));el.classList.add('free-plot');const place=p=>{el.style.setProperty('--px',p.x);el.style.setProperty('--py',p.y)};place(point);if(!editing)return;el.removeAttribute('onclick');el.removeAttribute('onkeydown');el.setAttribute('aria-label','Move plot');el.addEventListener('keydown',e=>{const delta={ArrowLeft:[-.025,0],ArrowRight:[.025,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key];if(!delta)return;e.preventDefault();const p=positions[slot]||point;positions[slot]={x:Math.max(0,Math.min(1,p.x+delta[0])),y:Math.max(0,Math.min(1,p.y+delta[1]))};place(positions[slot])});el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const rect=root.getBoundingClientRect(),start=positions[slot]||point,sx=e.clientX,sy=e.clientY;el.setPointerCapture(e.pointerId);el.classList.add('dragging');const move=ev=>{positions[slot]={x:Math.max(0,Math.min(1,start.x+(ev.clientX-sx)/Math.max(1,rect.width*.8))),y:Math.max(0,Math.min(1,start.y+(ev.clientY-sy)/Math.max(1,rect.height*.5)))};place(positions[slot])};const end=()=>{el.classList.remove('dragging');el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end)};el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)})});}
+
 function render(){
+ if(freeEdit&&(freeEdit.room!==tab||freeEdit.page!==currentPage(tab)))freeEdit=null;
  updateBalance();
  const changedTab=lastNavTab!==tab;
  if(changedTab){
@@ -1102,6 +1117,7 @@ function render(){
   const pager=pages>1?`<div class="garden-pager" aria-label="Garden pages"><button class="page-arrow" aria-label="Previous page" onclick="changeGardenPage(-1)" ${page===0?'disabled':''}>${uiIcon('arrow-left')}</button><select class="page-number" aria-label="Jump to page" onchange="goGardenPage(this.value)">${pageOptions(tab,page)}</select><button class="page-arrow" aria-label="Next page" onclick="changeGardenPage(1)" ${page===pages-1?'disabled':''}>${uiIcon('arrow-right')}</button></div>`:'';
   v.innerHTML=`<div class="garden-page"><div class="garden-tools">${pager}<div class="plot-count" title="${cells.filter(slot=>slot!==null).length} plots on this page">${roomUsed(tab)}/${capacity} plots used</div><button onclick="buyPlot('${tab}')" ${Number.isFinite(nextCost)?'':'disabled'}>${uiIcon('plot')}${Number.isFinite(nextCost)?'Buy plot · '+nextCost.toLocaleString()+' coins':'All 50 plots unlocked'}</button><button class="secondary" onclick="openLayoutEditor(tab)">${uiIcon('plot')}Organize</button><button class="secondary" onclick="openOrnaments(tab)">${uiIcon('decor')}Decorations</button><button class="secondary" onclick="openDecor(tab)">${uiIcon('decor')}Background</button></div>${tab==='Garden'?'<div id="visitorSpot" class="visitor-spot">'+visitorMarkup()+'</div>':''}${ornamentScenery(tab,page)}<div class="plots">${cells.map((slot,cell)=>{if(slot===null)return '';const p=slots.get(slot);return p?gardenPlant(p,cell):emptyPlot(slot,tab,cell)}).join('')}${capacity===0?'<div class="plot-locked">No indoor plots yet. Purchase your first indoor plot to start growing inside.</div>':''}</div>${overflow.length&&page===pages-1?`<details class="panel legacy-plants"><summary>Extra plants from your previous garden (${overflow.length})</summary><p>Tend or sell these plants to make room.</p><div class="actions">${overflow.map(p=>`<button onclick="inspect(${p.key})">${by(p.id).name}</button>`).join('')}</div></details>`:''}</div>`;
 
+  if(freeEdit?.room===tab&&freeEdit.page===page){v.querySelector('.garden-tools').innerHTML=`<button onclick="finishFreeEdit(true)">Confirm placement</button><button class="secondary" onclick="finishFreeEdit(false)">Cancel</button><button class="secondary" onclick="freeEdit.positions={};render()">Reset positions</button><button class="secondary" onclick="finishFreeEdit(false);openPageManager(tab)">Manage pages</button><small>Drag plots to arrange</small>`;}applyFreePlots();
  }else if(tab==='Satchel')renderSatchel(v);
  else if(tab==='Commissions')renderCommissions(v);
  else if(tab==='Market'){
@@ -1110,7 +1126,7 @@ function render(){
  }else if(tab==='Decor')renderDecor();
  else if(tab==='Journal'){renderCollection(v);
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 56 · Two-row navigation</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 57 · Free plot placement</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}

@@ -26,3 +26,6 @@ GARDEN COSMOS (catalog 0-5)
 16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, white and raspberry bonus artwork. Pests deliberately enlarged for display readability. Gallery: art/cosmos/gallery.html. Early afflictions retain stage silhouettes; bonus colors do not change gameplay. References: https://extension.okstate.edu/programs/plant-id/plant-profiles/cosmos ; https://ask.ifas.ufl.edu/publication/fp149
 
 ALIGNMENT: All 111 existing watercolor sprites were re-centered by their soil footprint and aligned to a common ground baseline (approx. y=650 on 680-pixel transparent canvases). Growth stage sizes still increase. The developing zinnia was included in the alignment pass.
+
+GARDEN TULIP (catalog 0-6)
+16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, golden and purple bonus artwork. Broad waxy clasping foliage, upright single stem and cupped six-tepal blooms represent garden tulips. Pests deliberately enlarged for display readability. All new images use the shared soil footprint center and ground baseline. Gallery: art/tulip/gallery.html. Early afflictions retain stage silhouettes; bonus colors do not change gameplay. 

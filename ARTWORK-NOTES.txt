@@ -9,3 +9,6 @@ Botanical references: https://blogs.cornell.edu/weedid/dandelion/ ; https://exte
 ENGLISH DAISY (catalog 0-0)
 16 transparent 680×680 PNGs, including the five growth stages, all six named afflictions, dehydration, severe deterioration, death and two bonus illustrations (alternate mature and dusk). Bonuses are assets only and do not introduce timing mechanics. Gallery: art/daisy/gallery.html. Mature health images are dedicated; immature plants retain their stage silhouette.
 References: https://plants.ces.ncsu.edu/plants/bellis-perennis/ ; https://ipm.ucanr.edu/weeds-identification-gallery/english-daisy/ ; https://hortsense.cahnrs.wsu.edu/fact-sheet/common-cultural-fertilizer-burn/
+
+FRENCH MARIGOLD (catalog 0-1)
+16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, bicolor and golden bonus artwork. Aphids and mites intentionally enlarged for readability at game thumbnail size; no economy or mechanics change. Gallery: art/marigold/gallery.html. Early afflictions retain their stage silhouettes. References: https://plants.ces.ncsu.edu/plants/tagetes-patula/ ; https://gardening.cornell.edu/homegardening/scene6cc9.html

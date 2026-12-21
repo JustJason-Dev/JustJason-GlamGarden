@@ -39,6 +39,41 @@ dialog{color-scheme:light;position:fixed;width:min(94vw,700px);max-height:92dvh;
 .fertilizer-guide a{color:#315b38;font-weight:650;text-decoration:underline}.seed-botany{font-size:11px;margin:3px 0 8px;color:#59634b;font-style:italic}
 @media(max-width:560px){.app-shell.scene{padding:8px;border-radius:17px;min-height:490px}.app-shell .tab-bar{border-radius:12px;padding:4px;margin-bottom:9px}.app-shell .garden-page{min-height:390px;padding:0 2px 2px}.app-shell .plot-heading{align-items:flex-start;flex-direction:column}.app-shell .garden-tools{justify-content:flex-start;width:100%;gap:5px}.app-shell .garden-tools button{font-size:10px;min-height:34px;padding:6px 7px}.app-shell .plot-count{font-size:10px;padding:6px 8px}.app-shell .destination-view{padding:0}}
 .app-shell .garden-page>.garden-tools{align-self:flex-end;margin-bottom:4px;min-width:0;max-width:100%}@media(max-width:560px){.app-shell .garden-page>.garden-tools{align-self:stretch}}
+/* Painted objects within the illustrated scene */
+:root{--wood:url('art/ui/material-wood.webp');--ceramic:url('art/ui/material-ceramic.webp');--parchment:url('art/ui/material-parchment.webp');--brass:url('art/ui/material-brass.webp');--control-material:var(--wood)}
+.app-shell.indoor{--control-material:var(--ceramic)}
+button,button.secondary{background:linear-gradient(180deg,#fff9e34a,#d0aa681d),var(--parchment) center/240px;color:#293a28;border-color:#a89468;box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 2px #75532a35,0 3px 0 #8c7552,0 5px 10px #1c271c30}
+button[onclick^="buy"],button[onclick^="openPotPicker"],button[onclick="care('sell')"],button[onclick="openSupplies()"]{background:linear-gradient(160deg,#fff5d866,#ad743a20),var(--brass) center/220px;color:#3b301c;border-color:#b49659}
+button.toss-button{background:linear-gradient(165deg,#d58e7288,#9c4c3d99),var(--parchment) center/210px;color:#442019;border-color:#a5604b}
+.app-shell .tab-bar{background:none;border:0;box-shadow:none;backdrop-filter:none;padding:3px 0 5px;gap:10px}
+.app-shell .tab-bar nav{gap:7px;padding:5px 3px 7px;overflow-x:auto}
+.app-shell .tab-bar nav button,.app-shell .garden-tools button{background:linear-gradient(160deg,#fff8dc29,#8c5d2821),var(--control-material) center/180px;color:#233722;border:1px solid #9e875b;border-radius:10px;box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 2px #69452326,0 3px 0 #80603e,0 5px 9px #172e2350}
+.app-shell.indoor .tab-bar nav button,.app-shell.indoor .garden-tools button{border-color:#81916b;box-shadow:inset 0 1px 2px #fff9,0 3px 0 #637655,0 5px 9px #172e2345}
+.app-shell .tab-bar nav button.active,.app-shell .garden-tools button[onclick^="buyPlot"]{background:linear-gradient(165deg,#fff7dd77,#d49f431a),var(--brass) center/210px;border-color:#e4c98e;color:#3d311c;box-shadow:inset 0 1px 2px #fff,0 3px 0 #9d7842,0 0 11px #ffdf9266,0 5px 10px #49361e44}
+.app-shell .tab-bar nav button:hover:not(:disabled),.app-shell .garden-tools button:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.app-shell .tab-bar nav button:active:not(:disabled),.app-shell .garden-tools button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 4px #49361e38,0 1px 0 #80603e}
+.action-icon{display:inline-block;width:26px;height:26px;object-fit:contain;flex:none;vertical-align:middle;filter:drop-shadow(0 1px 1px #4e362a45);pointer-events:none}
+.app-shell .tab-bar .action-icon{width:29px;height:29px}
+.app-shell .garden-tools button,.care-grid button,.toss-button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.app-shell .garden-tools .action-icon{width:22px;height:22px}
+.app-shell .plot-count{background:linear-gradient(160deg,#fff9db66,#b68c4a14),var(--parchment) center/210px;color:#38432c;border:1px solid #ab986a;box-shadow:0 2px 5px #27352332;border-radius:9px}
+.app-shell .tab-bar #coins{background:linear-gradient(160deg,#fff8df4a,#b495542b),var(--control-material) center/220px;color:#322e22;border:1px solid #a68b56;box-shadow:inset 0 1px 1px #fff9,0 3px 0 #91784e,0 5px 10px #162a2255}
+#coins.coin-earned:before{animation:coin-celebrate .8s ease-out}
+@keyframes coin-celebrate{0%,100%{transform:scale(1);filter:drop-shadow(0 1px 2px #5c432e88)}40%{transform:scale(1.24) rotate(-12deg);filter:drop-shadow(0 0 7px #fff2a8) brightness(1.35)}}
+.app-shell .plots .empty-plot{position:relative;align-self:end;justify-content:end;min-height:0;gap:2px;width:100%;max-width:245px;padding:0 0 4px;background:none;border:0;box-shadow:none;backdrop-filter:none;color:#32281a}
+.app-shell .plots .empty-plot:hover,.app-shell .plots .empty-plot:active{background:none;box-shadow:none;filter:brightness(1.06);transform:translateY(-2px)}
+.empty-plot .plot-art{display:block;width:100%;height:clamp(85px,16vw,188px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 3px #25351f3d)}
+.empty-plot strong,.empty-plot small{display:block;background:var(--control-material) center/180px;color:#2c3924;text-shadow:0 1px #fff6d980}
+.empty-plot strong{padding:5px 10px;border:1px solid #92774a;border-radius:7px;box-shadow:0 2px 3px #2c381d55;font-size:14px}
+.empty-plot small{padding:1px 7px;border-radius:4px;font-size:10px}
+.panel,.journal-group,dialog,.shop article,.decor-card{background-image:linear-gradient(150deg,#fff9eb45,#e9d4a62e),var(--parchment);background-size:cover}
+.care-grid>div{background:linear-gradient(150deg,#fffdf350,#f2e2bc33),var(--parchment) center/220px;border-color:#c7b68c}
+.care-grid button .action-icon{width:25px;height:25px}
+.care-effect.water{--particle:#70ceda}.care-effect.drain{--particle:#88b8d0}.care-effect.water i,.care-effect.drain i{width:5px;height:8px;border-radius:70% 45% 65% 45%}
+#view.view-enter{animation:scene-enter .23s ease-out}@keyframes scene-enter{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:820px){.app-shell .tab-bar nav button{padding:7px 10px;gap:4px}.app-shell .tab-bar .action-icon{width:25px;height:25px}}
+@media(max-width:560px){.app-shell .tab-bar{gap:4px;padding:1px 0 3px}.app-shell .tab-bar nav{gap:5px;padding:4px 2px 6px}.app-shell .tab-bar nav button{min-width:47px;padding:5px 6px;gap:2px;font-size:10px}.app-shell .tab-bar nav .action-icon{width:23px;height:23px}.app-shell .garden-tools .action-icon{width:19px;height:19px}.app-shell .garden-tools button{white-space:normal}.empty-plot .plot-art{height:110px}.empty-plot strong{font-size:12px}.care-grid button .action-icon{width:20px;height:20px}}
+
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -284,7 +319,7 @@ function careFeedback(message){const el=$('careFeedback');el.textContent=message
 function animateCare(id){
  const host=$('careArt');if(!host)return;
  const effect=document.createElement('div');effect.className='care-effect '+id;
- effect.setAttribute('aria-hidden','true');effect.innerHTML=`<img src="art/care/${supplyCatalog[id].art}.png" alt="">`+Array.from({length:18},(_,i)=>`<i style="--x:${18+(i*37%65)}%;--y:${32+(i*19%42)}%;--dx:${(i%5-2)*13}px;--delay:${i*28}ms"></i>`).join('');
+ effect.setAttribute('aria-hidden','true');effect.innerHTML=`<img src="${supplyCatalog[id]?'art/care/'+supplyCatalog[id].art+'.png':'art/ui/action-'+id+'.webp'}" alt="">`+Array.from({length:18},(_,i)=>`<i style="--x:${18+(i*37%65)}%;--y:${32+(i*19%42)}%;--dx:${(i%5-2)*13}px;--delay:${i*28}ms"></i>`).join('');
  host.appendChild(effect);setTimeout(()=>effect.remove(),1300);
 }
 
@@ -461,10 +496,12 @@ function confirmPot(){
 }
 function growingAreas(d){return d.group==='Exotic flowers'?['Garden','Indoor']:d.indoor?['Indoor']:['Garden']}
 function plant(id,room){let d=by(id);if(!d)return;const areas=growingAreas(d);room=room??areas[0];if(!areas.includes(room))return msg('This plant cannot grow in that area.');if(roomUsed(room)>=roomCapacity(room))return msg('No free '+(room==='Indoor'?'indoor':'outdoor')+' plots. Purchase one in '+room+' first.');if(room==='Indoor'){openPotPicker('plant',id);return;}if(!money(d.price))return;S.plants.push({key:Date.now()+Math.random(),id,room,variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d)});save();tab=room;render()}
-function duration(s){return s<60?Math.ceil(s)+'s':s<3600?Math.ceil(s/60)+'m':s<86400?(s/3600).toFixed(1)+'h':(s/86400).toFixed(1)+'d'}const tabs=[['Garden','✿'],['Indoor','⌂'],['Market','♧'],['Decor','❖'],['Journal','▤'],['Settings','⚙']];
+function duration(s){return s<60?Math.ceil(s)+'s':s<3600?Math.ceil(s/60)+'m':s<86400?(s/3600).toFixed(1)+'h':(s/86400).toFixed(1)+'d'}const tabs=[['Garden','garden'],['Indoor','indoor'],['Market','market'],['Decor','decor'],['Journal','journal'],['Settings','settings']];
+function uiIcon(name){return '<img class="action-icon" src="art/ui/'+(name==='coin'?'coin':'action-'+name)+'.webp" alt="" aria-hidden="true">'}
 let lastNavTab=null,marketFilter='All',marketQuery='',marketLimit=18;
 const rarityNames=['Common','Uncommon','Rare','Epic','Legendary'];
-function updateBalance(){$('coins').textContent=S.coins.toLocaleString()+' coins'}
+let previousBalance=null,coinTimeout;
+function updateBalance(){const el=$('coins');el.textContent=S.coins.toLocaleString()+' coins';if(previousBalance!==null&&S.coins>previousBalance){clearTimeout(coinTimeout);el.classList?.remove('coin-earned');void el.offsetWidth;el.classList?.add('coin-earned');coinTimeout=setTimeout(()=>el.classList?.remove('coin-earned'),850)}previousBalance=S.coins}
 function plotStatus(p,d){return plantStatus(p)==='Healthy'?(p.age>=d.time?'Mature':duration(d.time-p.age)+' remaining'):plantStatus(p)}
 function artSignature(p,d){return [Math.floor(p.age/d.time*50),Math.floor(p.hp/5),plantStatus(p),p.variant,p.potDesign,p.potColor].join('|')}
 function gardenPlant(p){
@@ -488,8 +525,9 @@ function refreshGarden(){
 }
 function render(){
  updateBalance();
- if(lastNavTab!==tab){
-  $('nav').innerHTML=tabs.map(([t,symbol])=>`<button class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="tab='${t}';render()"><span class="tab-symbol" aria-hidden="true">${symbol}</span><span>${t}</span></button>`).join('');
+ const changedTab=lastNavTab!==tab;
+ if(changedTab){
+  $('nav').innerHTML=tabs.map(([t,symbol])=>`<button class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="tab='${t}';render()">${uiIcon(symbol)}<span>${t}</span></button>`).join('');
   lastNavTab=tab;
   const active=$('nav').querySelector?.('.active');active?.scrollIntoView?.({block:'nearest',inline:'nearest'});
  }
@@ -498,10 +536,10 @@ function render(){
  const sceneBg=activeDecor(sceneArea);
  shell.className='app-shell scene'+(sceneArea==='Indoor'?' indoor':'')+(sceneBg.price?' decor-painted':'')+(!sceneBg.price&&S.theme===1?' alternate-tone':'');
  shell.style.setProperty('--scene-image',`url('${sceneBg.image}')`);
- v.className=growing?'garden-view':'destination-view';
+ v.className=(growing?'garden-view':'destination-view')+(changedTab?' view-enter':'');
  if(tab==='Garden'||tab==='Indoor'){
   const ps=S.plants.filter(p=>p.room===tab),capacity=roomCapacity(tab),nextCost=plotCost(tab);
-  v.innerHTML=`<div class="garden-page"><div class="garden-tools"><div class="plot-count">${ps.length}/${capacity} plots used</div><button onclick="buyPlot('${tab}')" ${Number.isFinite(nextCost)?'':'disabled'}>Buy ${tab==='Indoor'?'indoor':'outdoor'} plot · ${Number.isFinite(nextCost)?nextCost.toLocaleString()+' coins':'Maximum reached'}</button><button class="secondary" onclick="openDecor(tab)">Change background</button></div><div class="plots">${ps.map(gardenPlant).join('')}${Array.from({length:Math.max(0,capacity-ps.length)},(_,index)=>`<button class="empty-plot" onclick="openSeedMarket()" aria-label="Plant a seed in plot ${ps.length+index+1}"><span>＋</span><strong>Plant a seed</strong><small>Plot ${ps.length+index+1}</small></button>`).join('')}${ps.length>capacity?`<div class="plot-locked">You have ${ps.length-capacity} extra plant${ps.length-capacity===1?'':'s'} from your previous garden. Tend or sell them, or buy more plots before planting again.</div>`:capacity===0?'<div class="plot-locked">No indoor plots yet. Purchase your first indoor plot to start growing inside.</div>':''}</div></div>`;
+  v.innerHTML=`<div class="garden-page"><div class="garden-tools"><div class="plot-count">${ps.length}/${capacity} plots used</div><button onclick="buyPlot('${tab}')" ${Number.isFinite(nextCost)?'':'disabled'}>${uiIcon('plot')}Buy ${tab==='Indoor'?'indoor':'outdoor'} plot · ${Number.isFinite(nextCost)?nextCost.toLocaleString()+' coins':'Maximum reached'}</button><button class="secondary" onclick="openDecor(tab)">${uiIcon('decor')}Change background</button></div><div class="plots">${ps.map(gardenPlant).join('')}${Array.from({length:Math.max(0,capacity-ps.length)},(_,index)=>`<button class="empty-plot" onclick="openSeedMarket()" aria-label="Plant a seed in plot ${ps.length+index+1}"><img class="plot-art" src="art/ui/plot-${tab==='Indoor'?'indoor':'garden'}.webp" alt=""><strong>Plant a seed</strong><small>Plot ${ps.length+index+1}</small></button>`).join('')}${ps.length>capacity?`<div class="plot-locked">You have ${ps.length-capacity} extra plant${ps.length-capacity===1?'':'s'} from your previous garden. Tend or sell them, or buy more plots before planting again.</div>`:capacity===0?'<div class="plot-locked">No indoor plots yet. Purchase your first indoor plot to start growing inside.</div>':''}</div></div>`;
  }else if(tab==='Market'){
   v.innerHTML=`<div class="panel"><h2>Garden supplies</h2><div id="supplyMarket" class="supply-market"></div></div><div class="panel"><div class="market-heading"><h2>Seed & plant nursery</h2><div class="market-controls"><input id="seedSearch" type="search" aria-label="Search plants" placeholder="Find a plant…" oninput="setMarketSearch(this.value)"><select id="filter" aria-label="Plant category" onchange="setMarketFilter(this.value)"><option>All</option>${groups.map(g=>`<option>${g[0]}</option>`).join('')}</select></div></div><div id="marketCount" class="results-count"></div></div><div class="shop" id="stock"></div><div class="market-more" id="marketMore"><button onclick="moreSeeds()">Show more plants</button></div>`;
   $('seedSearch').value=marketQuery;$('filter').value=marketFilter;renderSupplies();market();
@@ -510,7 +548,7 @@ function render(){
   const unlocked=catalog.filter(d=>S.seen.includes(d.id)).length;
   v.innerHTML=`<div class="panel"><h2>Botanical journal</h2><div class="journal-progress"><strong>${unlocked} / ${catalog.length} discovered</strong><small>Mature a plant to discover it.</small></div><div class="meter"><i style="width:${unlocked/catalog.length*100}%"></i></div></div>${groups.map(([name])=>`<section class="journal-group"><h3>${name}</h3><div class="journal-grid">${catalog.filter(d=>d.group===name).map(d=>{const found=S.seen.includes(d.id);return `<div class="journal-entry ${found?'discovered':''}"><span class="journal-mark" aria-label="${found?'Discovered':'Not discovered'}">${found?'✓':'○'}</span><div><strong>${d.name}</strong><small>${duration(d.time)} · ${rarityNames[d.tier]}</small></div></div>`}).join('')}</div></section>`).join('')}`;
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 35 · Watercolor starters</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 37 · Refined coin</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}
@@ -529,7 +567,7 @@ function inspect(key){
  const p=S.plants.find(p=>p.key===key);if(!p)return;const d=by(p.id),dead=p.hp<=0,status=plantStatus(p);
  dialog.innerHTML=`<div class="dialog-heading"><div><h2>${d.name}</h2>${colorChoices(d).length?`<small class="muted">Bloom color: ${revealedColor(d,p)||(usesEarlyColor(d)?'Revealed at early bloom':'Revealed at maturity')}</small>`:''}</div><button class="secondary" onclick="detail.close()">Close</button></div>
  <div class="care-overview"><div id="careArt" class="care-illustration">${displayPlantArt(d,p)}</div><div><p class="condition-status ${status!=='Healthy'?'critical':''}">${status}${dead?'':p.age>=d.time?' · Mature':' · '+duration(d.time-p.age)+' to maturity'}</p>
- ${dead?`<p>This plant cannot recover or be sold.</p><button class="toss-button" onclick="care('toss')">Toss It</button><p class="muted">Permanently removes this plant. No coins earned.</p>`:`
+ ${dead?`<p>This plant cannot recover or be sold.</p><button class="toss-button" onclick="care('toss')">${uiIcon('toss')}Toss It</button><p class="muted">Permanently removes this plant. No coins earned.</p>`:`
  ${[['Health',p.hp],['Water',p.water],['Fertilizer',p.fertilizer]].map(([n,x])=>{const health=n==='Health',profile=n==='Water'?d.moisture:d.feeding,warning=!health&&(n==='Water'?!!waterState(d,p):x>d.feeding.burn||x<d.feeding.critical);return `<div class="care-stat ${warning?'care-warning':''}"><span>${n}</span><span>${Math.round(x)}%${health?'':' / 200%'}</span></div><div class="meter ${health?'':'extended-meter'} ${warning?'excess-meter':''}"><i style="width:${health?x:x/2}%"></i>${health?'':`<span class="ideal-band" style="left:${profile.min/2}%;width:${(profile.max-profile.min)/2}%" aria-hidden="true"></span><b aria-hidden="true"></b>`}</div>${health?'':`<small class="meter-ideal">Ideal: ${profile.min}–${profile.max}%</small>`}`}).join('')}
  ${p.room==='Indoor'?`<button class="secondary" style="font-size:12px;padding:6px 10px;margin-top:5px" onclick="openPotPicker('repot',${p.key})">Customize Pot</button><small class="muted" style="display:block;margin-top:4px">${potBy(p.potDesign).name} · recolor free</small>`:''}
  `}</div></div>
@@ -540,10 +578,10 @@ function inspect(key){
  ${p.ill?`<p class="care-warning">${p.ill} · ${infestationNames[infestationStage(p.illAge)]} · ${Math.round(infestationGrowth[infestationStage(p.illAge)]*100)}% growth before other care effects. Treat before the infestation worsens.</p>`:''}
  ${p.water<d.moisture.min||p.water>d.moisture.max?`<p class="${waterState(d,p)?'care-warning':'muted'}">${waterState(d,p)||'Water outside ideal range: growth is slower.'}</p>`:''}
  <details class="fertilizer-guide"><summary>Plant care guide</summary><p><em>${d.botany.taxon}</em> · ${d.botany.tip}</p><p>Game percentages and risk rates are tuned for play, not real-world readings. ${d.botany.source?`<a href="${d.botany.source}" target="_blank" rel="noopener noreferrer">Botanical reference</a>`:'Fictional plant inspired by real species.'}</p><p>Water below ${d.moisture.dry}% or above ${d.moisture.wet}% damages this species. Mild infestations get worse after 12, 24 and 48 hours. Treatments protect against the same infestation for 24 hours.</p><p>Fertilizer above ${d.feeding.burn}% damages this species. ${d.feeding.critical===0?'This species needs little or no added fertilizer.':'Below '+d.feeding.critical+'% fertilizer damages health.'} Weeds use fertilizer faster.</p></details>
- <div class="care-grid"><div><button onclick="care('water')">Water Plant</button><small>Free · moisture +20 (max 200%)</small></div><div><button onclick="care('drain')">Remove Excess Water</button><small>Free · moisture −25 points</small></div>
+ <div class="care-grid"><div><button onclick="care('water')">${uiIcon('water')}Water Plant</button><small>Free · moisture +20 (max 200%)</small></div><div><button onclick="care('drain')">${uiIcon('drain')}Remove Excess Water</button><small>Free · moisture −25 points</small></div>
  ${[['fertilizer','Fertilize',d.feeding.burn<=10?'Not needed; fertilizer can damage this plant. +20 points.':`Fertilizer +${d.feeding.dose} points (max 200%).`],['pest','Apply Pest Killer','Removes pests · 24h protection.'],['weed','Apply Weed Killer','Removes weeds · 24h protection.']].map(([id,label,desc])=>`<div><button class="supply-action" onclick="care('${id}')"><img src="art/care/${supplyCatalog[id].art}.png" alt="">${label}</button><small>${S.supplies[id]} in bag · ${desc}</small></div>`).join('')}
- <div><button class="secondary" onclick="openSupplies()">Buy Supplies</button><small>Visit the market to restock.</small></div>
- <div><button ${p.age<d.time?'disabled':''} onclick="care('sell')">Sell Plant</button><small>Earn ${value(p,d).toLocaleString()} coins · removes mature plant</small></div><div><button ${p.age<d.time?'disabled':''} onclick="care('propagate')">Propagate</button><small>${p.room==='Indoor'?'Free cutting · choose a pot':'Free cutting · requires empty plot'}</small></div></div>`}
+ <div><button class="secondary" onclick="openSupplies()">${uiIcon('market')}Buy Supplies</button><small>Visit the market to restock.</small></div>
+ <div><button ${p.age<d.time?'disabled':''} onclick="care('sell')">${uiIcon('coin')}Sell Plant</button><small>Earn ${value(p,d).toLocaleString()} coins · removes mature plant</small></div><div><button ${p.age<d.time?'disabled':''} onclick="care('propagate')">${uiIcon('propagate')}Propagate</button><small>${p.room==='Indoor'?'Free cutting · choose a pot':'Free cutting · requires empty plot'}</small></div></div>`}
  <p id="careFeedback" role="status"></p>`;
  if(!dialog.open)dialog.showModal();else dialog.scrollTop=scroll;
 }
@@ -555,8 +593,8 @@ function care(a){
   S.plants=S.plants.filter(x=>x!==p);$('detail').close();save();render();msg('Dead plant tossed.');return;
  }
  if(a==='toss')return;
- if(a==='water')p.water=clampCare(p.water+20);
- else if(a==='drain'){p.water=clampCare(p.water-25);p.wet=0}
+ if(a==='water'){p.water=clampCare(p.water+20);applied=a}
+ else if(a==='drain'){p.water=clampCare(p.water-25);p.wet=0;applied=a}
  else if(Object.hasOwn(supplyCatalog,a)){
   if(!S.supplies[a])return careFeedback('You need '+supplyCatalog[a].name+'. Buy it in the market.');
   if(a==='pest'&&p.ill!=='Pests')return careFeedback('This plant does not have pests.');
@@ -569,7 +607,7 @@ function care(a){
  else if(a==='sell'){if(p.age<d.time)return;S.coins+=value(p,d);S.plants=S.plants.filter(x=>x!==p);$('detail').close();save();render();return}
  else if(a==='propagate'){if(p.age<d.time)return;if(p.room==='Indoor'&&roomUsed(p.room)<roomCapacity(p.room)){openPotPicker('propagate',p.key);return}if(roomUsed(p.room)<roomCapacity(p.room)){S.plants.push({...p,key:Date.now()+Math.random(),age:0,...newCare(d)});msg('Cutting planted.')}else return careFeedback('No free space.')}
  else return;
- save();render();inspect(selected);if(applied){careFeedback(supplyCatalog[applied].name+' applied.');animateCare(applied)}
+ save();render();inspect(selected);if(applied){if(supplyCatalog[applied])careFeedback(supplyCatalog[applied].name+' applied.');animateCare(applied)}
 }
 function exportSave(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='botanical-save.json';a.click()}async function importSave(el){try{let x=JSON.parse(await el.files[0].text());if(!Array.isArray(x.plants)||!Number.isFinite(x.coins)||!x.plants.every(p=>by(p.id)))throw Error();S=x;normalizeDecor();normalizePlots();migrateEconomy();normalizeCare();tick();render();msg('Save imported.')}catch{msg('Invalid save file.')}}tick();render();setInterval(()=>{tick();refreshGarden()},5000);if('serviceWorker'in navigator){let hadWorker=!!navigator.serviceWorker.controller;let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadWorker&&!refreshing){refreshing=true;location.reload();}hadWorker=true;});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});}
 </script></body></html>

@@ -324,6 +324,20 @@ dialog{max-height:calc(100dvh - 20px);overflow:auto}
 .app-shell .garden-page>.plots.free-plots>.plant{height:min(48cqh,280px);padding:0;}
 @media(orientation:portrait){.app-shell .garden-page>.plots.free-plots.sparse-plots>.free-plot{width:min(32%,220px,46cqh);}}
 .free-plots.editing>.free-plot{outline-offset:0;}
+
+/* Full-bleed garden canvas: controls retain their inset, plots do not. */
+.app-shell.scene:has(>#view.garden-view){padding-left:0;padding-right:0;padding-bottom:0}
+.app-shell.scene:has(>#view.garden-view)>.tab-bar,.app-shell.scene:has(>#view.garden-view)>#notice{margin-left:8px;margin-right:8px}
+.app-shell #view.garden-view{overflow:hidden;padding:0;margin:0}
+.app-shell #view.garden-view>.garden-page{padding:0;margin:0;width:100%;height:100%}
+.app-shell #view.garden-view .garden-tools{width:calc(100% - 16px);margin-left:8px;margin-right:8px}
+.app-shell .garden-page>.plots.free-plots{margin:0;padding:0;border:0;width:100%;max-width:none;flex:1 1 0;min-height:0}
+.app-shell .garden-page>.plots.free-plots>.empty-plot{aspect-ratio:439/432}
+.app-shell .garden-page>.plots.free-plots>.empty-plot:has(.pot-frame){aspect-ratio:379/418}
+.app-shell .plots.free-plots .empty-plot .plot-art-frame{aspect-ratio:439/432}
+.app-shell .plots.free-plots .empty-plot .plot-art-frame.pot-frame{aspect-ratio:379/418}
+.app-shell .plots.free-plots .soil-frame .plot-shovel{left:53.08%}
+.app-shell .plots.free-plots .pot-frame .plot-shovel{left:57.12%;top:13.16%}
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="ornamentEditor" aria-label="Arrange decorations" oncancel="event.preventDefault();closeOrnaments()"></dialog><dialog id="layoutEditor" aria-label="Organize garden plots" oncancel="event.preventDefault();closeLayoutEditor()"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -1134,7 +1148,7 @@ function render(){
  }else if(tab==='Decor')renderDecor();
  else if(tab==='Journal'){renderCollection(v);
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 58 · Responsive plot placement</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 59 · Edge-to-edge plot placement</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}

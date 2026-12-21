@@ -1,0 +1,7 @@
+GLAM GARDEN — DANDELION ART
+
+15 transparent 680×680 PNGs including five growth stages, six in-game named afflictions, dehydration, severe decline, death and a bonus seed head illustration.
+Artwork is original AI-generated watercolor-style illustration; disease and nutritional symptoms are stylized for game visibility, not diagnostic photographs.
+Growth: 0–15%, 15–40%, 40–75%, 75–99%, 100%. Mature plants show dedicated affliction images; immature plants retain the appropriate growth artwork with a subdued color treatment during illness. The seed-head is a bonus asset, not a new mechanic. No catalog or save data was changed.
+Review sheet: art/dandelion/gallery.html
+Botanical references: https://blogs.cornell.edu/weedid/dandelion/ ; https://extension.umn.edu/yard-and-garden-insects/spider-mites ; https://extension.umn.edu/yard-and-garden-insects/aphids ; https://hortsense.cahnrs.wsu.edu/fact-sheet/common-cultural-fertilizer-burn/

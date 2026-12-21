@@ -160,6 +160,23 @@ main{padding:4px}
  .app-shell .plots .plant-label small{font-size:9px;line-height:1.15;margin:2px 0;overflow-wrap:anywhere}
  .app-shell .plots .plant-label .meter{margin-top:3px;height:4px}
 }
+
+.app-shell .tab-bar nav{grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(max-width:1100px){.app-shell .tab-bar nav button{flex-direction:column;gap:2px;padding:4px 2px;font-size:11px}}
+@media(max-width:720px){.app-shell .tab-bar{grid-template-columns:minmax(0,1fr);gap:3px}.app-shell .tab-bar nav{grid-template-columns:repeat(4,minmax(0,1fr))}.app-shell .tab-bar nav button{flex-direction:row;gap:3px;font-size:10px}}
+.feature-heading{display:flex;align-items:center;gap:12px}.feature-heading .action-icon{width:56px;height:56px}.feature-heading h2{margin:0}
+.feature-grid,.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:10px 0}
+.inventory-item{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;background:linear-gradient(#fff8de70,#e9d4aa45),var(--parchment) center/240px;border:1px solid #baa77f;border-radius:11px;color:var(--ink)}
+.inventory-item>img{width:64px;height:64px;object-fit:contain;flex:none}.inventory-item>div{min-width:0;flex:1}.inventory-item small{display:block;margin:4px 0;color:var(--ink-soft)}.inventory-item button{font-size:12px;padding:5px 8px;margin-top:4px}.inventory-item .harvest-art{flex:0 0 75px;width:75px}.harvest-art img,.harvest-art svg{width:100%;height:auto;display:block}
+.order-card{text-align:center}.order-art{max-width:150px;margin:auto}.order-art img,.order-art svg{width:100%;height:auto}.order-card p{font-size:13px;margin:8px 0}
+.seed-bag-button{margin-top:6px;width:100%;font-size:12px}
+.mutation-tag{display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#674074;font-size:11px;font-weight:700;line-height:1.2;max-width:100%;flex-wrap:wrap}.mutation-tag .action-icon{width:17px;height:17px}
+.mutation-wash{position:absolute;inset:0;pointer-events:none;filter:var(--mutation-filter);mask-image:linear-gradient(#000 0%,#000 36%,transparent 77%);-webkit-mask-image:linear-gradient(#000 0%,#000 36%,transparent 77%)}
+.mutation-wash img{width:100%;height:100%;object-fit:contain}
+.visitor-spot{align-self:center;margin-top:7px;z-index:1}.visitor-spot:empty{display:none}.visitor-card{display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:12px;background:var(--parchment) center/220px;color:var(--ink);box-shadow:0 2px 0 #a18a5f,0 5px 12px #16402630;text-align:left}
+.visitor-card .action-icon{width:54px;height:54px;animation:visitor-float 2.8s ease-in-out infinite}.visitor-card small{display:block;font-size:11px}
+@keyframes visitor-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@media(max-width:560px){.inventory-grid,.feature-grid{grid-template-columns:minmax(0,1fr)}.mutation-tag{font-size:9px}.mutation-tag .action-icon{width:12px;height:12px}}
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -404,9 +421,9 @@ function tick(){
    }
    p.grace=Math.max(0,p.grace-elapsed);p.pestShield=Math.max(0,p.pestShield-elapsed);p.weedShield=Math.max(0,p.weedShield-elapsed);
   }
-  if(p.hp>0){assignBloomIfReady(d,p);if(p.age>=d.time&&!S.seen.includes(d.id))S.seen.push(d.id)}
+  if(p.hp>0){assignBloomIfReady(d,p);rollMutation(d,p);if(p.age>=d.time&&!S.seen.includes(d.id))S.seen.push(d.id)}
  }
- save();
+ tickVisitors(now);refreshCommissions(now);save();
 }
 function clampDuration(x,max){return Math.max(0,Math.min(max,x))}
 function buySupply(id,qty=1){
@@ -425,7 +442,7 @@ function conditionArtwork(p,painted=false){
  return (p.ill==='Weeds'?'<img class="affliction-overlay weeds-overlay'+severity+'" src="art/care/weeds.png" alt="Weeds growing around the plant">':'')+
  (p.ill==='Pests'&&(!painted||p.age/by(p.id).time<1||p.hp<=25||waterState(by(p.id),p)||overfertilized(by(p.id),p)||infestationStage(p.illAge)===0)?'<img class="affliction-overlay pests-overlay'+severity+'" src="art/care/pests.png" alt="Visible pests on the plant">':'');
 }
-function displayPlantArt(d,p){return `<div class="plant-art-wrap ${p.hp<=0?'dead-plant':p.hp<=25?'last-legs':waterState(d,p)==='Dehydrated'?'dry-plant':waterState(d,p)==='Overwatered'?'wet-plant':''}">${art(d,p)}${conditionArtwork(p,!!paintedSpecies[d.id])}</div>`}
+function displayPlantArt(d,p){const m=p.hp>0?mutationInfo(p):null,base=art(d,p),tint=m&&paintedSpecies[d.id]?`<div class="mutation-wash" style="--mutation-filter:${m.filter}" aria-hidden="true">${base}</div>`:'';return `<div class="plant-art-wrap ${p.hp<=0?'dead-plant':p.hp<=25?'last-legs':waterState(d,p)==='Dehydrated'?'dry-plant':waterState(d,p)==='Overwatered'?'wet-plant':''}">${base}${tint}${conditionArtwork(p,!!paintedSpecies[d.id])}</div>`}
 function careFeedback(message){const el=$('careFeedback');el.textContent=message;msg(message)}
 function animateCare(id){
  const host=$('careArt');if(!host)return;
@@ -433,6 +450,111 @@ function animateCare(id){
  effect.setAttribute('aria-hidden','true');effect.innerHTML=`<img src="${supplyCatalog[id]?'art/care/'+supplyCatalog[id].art+'.png':'art/ui/action-'+id+'.webp'}" alt="">`+Array.from({length:18},(_,i)=>`<i style="--x:${18+(i*37%65)}%;--y:${32+(i*19%42)}%;--dx:${(i%5-2)*13}px;--delay:${i*28}ms"></i>`).join('');
  host.appendChild(effect);setTimeout(()=>effect.remove(),1300);
 }
+
+const mutations={
+ gilded:{name:'Gilded',multiplier:2,hue:45,filter:'sepia(.55) saturate(1.65) hue-rotate(352deg)'},
+ amethyst:{name:'Amethyst',multiplier:3,hue:278,filter:'hue-rotate(65deg) saturate(1.45)'},
+ opal:{name:'Opalescent',multiplier:5,hue:195,filter:'hue-rotate(125deg) saturate(.7) brightness(1.2)'}
+};
+const visitors={
+ monarch:{name:'Monarch butterfly',reward:'2 fertilizer',supply:'fertilizer',amount:2,weight:35},
+ bee:{name:'Bumblebee',reward:'1 fertilizer',supply:'fertilizer',amount:1,weight:35},
+ ladybug:{name:'Ladybug',reward:'1 pest killer',supply:'pest',amount:1,weight:20},
+ hummingbird:{name:'Ruby-throated hummingbird',reward:'8 coins',coins:8,weight:8},
+ moth:{name:'Luna moth',reward:'15 coins',coins:15,weight:2}
+};
+function safeCount(n){return Number.isSafeInteger(n)&&n>=0?n:0}
+function normalizeDiscoveries(){
+ const inv=S.inventory&&typeof S.inventory==='object'?S.inventory:{};
+ const seeds=inv.seeds&&typeof inv.seeds==='object'?inv.seeds:{};
+ S.inventory={seeds:Object.fromEntries(catalog.map(d=>[d.id,safeCount(seeds[d.id])]).filter(([,n])=>n>0)),
+  harvested:Array.isArray(inv.harvested)?inv.harvested.filter(x=>x&&by(x.id)&&Number.isFinite(x.hp)&&x.hp>0).map(x=>({id:x.id,hp:clamp(x.hp),variant:typeof x.variant==='string'?x.variant:null,mutation:Object.hasOwn(mutations,x.mutation)?x.mutation:null})):[]};
+ const old=S.mutationJournal&&typeof S.mutationJournal==='object'?S.mutationJournal:{};
+ S.mutationJournal=Object.fromEntries(Object.keys(mutations).map(id=>[id,safeCount(old[id])]));
+ for(const p of S.plants){
+  p.mutation=Object.hasOwn(mutations,p.mutation)?p.mutation:null;
+  if(p.mutation||(!Object.hasOwn(p,'mutationChecked')&&p.age>=(by(p.id)?.time??Infinity)*.75))p.mutationChecked=true;
+  else p.mutationChecked=!!p.mutationChecked;
+ }
+ const v=S.visitor&&typeof S.visitor==='object'?S.visitor:{};
+ S.visitor={next:Number.isFinite(v.next)?v.next:Date.now()+180000,active:v.active&&Object.hasOwn(visitors,v.active.id)&&Number.isFinite(v.active.until)?v.active:null,seen:Object.fromEntries(Object.keys(visitors).map(id=>[id,safeCount(v.seen?.[id])]))};
+ const c=S.commissions&&typeof S.commissions==='object'?S.commissions:{};
+ S.commissions={orders:Array.isArray(c.orders)?c.orders.filter(o=>o&&by(o.id)&&Number.isInteger(o.qty)&&o.qty>=1&&o.qty<=3).slice(0,3).map(o=>({id:o.id,qty:o.qty,special:o.special==='health'?'health':o.special==='color'&&colorChoices(by(o.id)).some(([file])=>file===o.variant)?'color':null,variant:colorChoices(by(o.id)).some(([file])=>file===o.variant)?o.variant:null,reward:o.done&&Number.isFinite(o.reward)?Math.max(0,Math.floor(o.reward)):null,done:!!o.done,renewAt:Number.isFinite(o.renewAt)?o.renewAt:0})):[],completed:safeCount(c.completed)};
+ refreshCommissions();
+}
+function mutationInfo(p){return mutations[p.mutation]||null}
+function rollMutation(d,p,random=Math.random){
+ if(p.mutationChecked||p.hp<=0||p.age<d.time*.75)return;
+ p.mutationChecked=true;
+ if(d.id==='0-40'||d.group==='Crops')return;
+ const healthy=p.hp>=90&&!waterState(d,p)&&!overfertilized(d,p)&&!p.ill;
+ if(random()>=(healthy?.03:.02))return;
+ const r=random();p.mutation=r<.70?'gilded':r<.95?'amethyst':'opal';
+ S.mutationJournal[p.mutation]++;
+}
+function mutationLabel(p){const m=mutationInfo(p);return m?'<span class="mutation-tag">'+uiIcon('mutation')+m.name+' · '+m.multiplier+'× value</span>':''}
+function seedCount(id){return safeCount(S.inventory.seeds[id])}
+function buySeed(id){const d=by(id);if(!d||!money(d.price))return;S.inventory.seeds[id]=seedCount(id)+1;save();updateBalance();if(tab==='Market')market();else render();msg(d.name+' seed added to satchel.')}
+function takeSeed(id){if(seedCount(id)<1)return false;if(--S.inventory.seeds[id]===0)delete S.inventory.seeds[id];return true}
+function harvestPlant(p,d){
+ if(p.hp<=0||p.age<d.time)return false;
+ S.inventory.harvested.push({id:d.id,hp:p.hp,variant:p.variant||null,mutation:p.mutation||null});S.plants=S.plants.filter(x=>x!==p);return true;
+}
+function sellHarvest(index){const item=S.inventory.harvested[index];if(!item)return;S.coins+=value(item,by(item.id));S.inventory.harvested.splice(index,1);save();render();msg('Sold '+by(item.id).name+'.')}
+function visitorDelay(random=Math.random){return (180+Math.floor(random()*541))*1000}
+function tickVisitors(now=Date.now(),random=Math.random){
+ const v=S.visitor;if(v.active&&v.active.until<=now){v.active=null;v.next=now+visitorDelay(random)}
+ if(!v.active&&now>=v.next&&S.plants.some(p=>p.room==='Garden'&&p.hp>0)){
+  let r=random()*100;const id=Object.keys(visitors).find(k=>(r-=visitors[k].weight)<0)||'moth';
+  v.active={id,until:now+30*60000};
+ }
+}
+function collectVisitor(){
+ const a=S.visitor.active;if(!a||a.until<=Date.now())return;const v=visitors[a.id];S.visitor.seen[a.id]++;if(v.supply)S.supplies[v.supply]+=v.amount;else S.coins+=v.coins;
+ S.visitor.active=null;S.visitor.next=Date.now()+visitorDelay();save();render();msg(v.name+' visited! Gift: '+v.reward+'.');
+}
+function visitorMarkup(){const a=S.visitor.active;if(!a||a.until<=Date.now())return '';const v=visitors[a.id];return '<button class="visitor-card" onclick="collectVisitor()" aria-label="Collect '+v.name+' visitor gift">'+uiIcon(a.id)+'<span><strong>'+v.name+'</strong><small>Tap to greet · '+v.reward+'</small></span></button>'}
+function commissionBonus(d,o){return ([20,15,10,7,5][d.tier]??5)+(o.special?5:0)}
+function commissionHealth(o){return o.special==='health'?95:80}
+function commissionUnit(d,o,hp){const base=value({hp,mutation:null},d);return base+Math.floor(base*commissionBonus(d,o)/100)}
+function newCommission(index,random=Math.random){
+ const capacity=Math.max(roomCapacity('Garden'),roomCapacity('Indoor')),advanced=index===2&&capacity>=5,indoor=index!==0&&roomCapacity('Indoor')>0;
+ const maxTier=advanced?(capacity>=35?4:capacity>=20?3:capacity>=10?2:1):0;
+ const qty=capacity>=3&&index===2?2:1;
+ const candidates=catalog.filter(d=>d.id!=='0-40'&&d.tier<=maxTier&&(d.group==='Outdoor flowers'||(advanced&&d.group==='Exotic flowers')||(indoor&&d.indoor))&&(d.price<=Math.max(30,S.coins*.5/qty)||seedCount(d.id)>=qty||S.inventory.harvested.filter(x=>x.id===d.id&&x.hp>=80&&!x.mutation).length>=qty));
+ const other=new Set(S.commissions.orders.filter((o,i)=>i!==index&&!o.done).map(o=>o.id));
+ const unique=candidates.filter(d=>!other.has(d.id)),pool=unique.length?unique:candidates;
+ const preferred=advanced?pool.filter(d=>d.tier===Math.max(...pool.map(d=>d.tier))):pool;
+ const d=preferred[Math.floor(random()*preferred.length)]||catalog.find(d=>d.name==='Daisy');
+ // Special requests are occasional, stay collectible without a deadline, and never require a mutation.
+ let special=null,variant=null;
+ if(random()<.15){
+  const choices=colorChoices(d);
+  if(choices.length&&random()<.5){special='color';variant=choices[Math.floor(random()*choices.length)][0]}
+  else special='health';
+ }
+ return {id:d.id,qty,special,variant,reward:null,done:false,renewAt:0};
+}
+function refreshCommissions(now=Date.now()){
+ const orders=S.commissions.orders;
+ while(orders.length<3)orders.push(newCommission(orders.length));
+ for(let i=0;i<orders.length;i++)if(orders[i].done&&orders[i].renewAt<=now)orders[i]=newCommission(i);
+}
+function eligibleHarvest(o){return S.inventory.harvested.map((x,i)=>({x,i})).filter(({x})=>x.id===o.id&&x.hp>=commissionHealth(o)&&!x.mutation&&(o.special!=='color'||bloomChoice(by(o.id),x)[0]===o.variant)).sort((a,b)=>b.x.hp-a.x.hp)}
+function commissionPayment(o,matching=eligibleHarvest(o)){const d=by(o.id);return matching.slice(0,o.qty).reduce((sum,{x})=>sum+commissionUnit(d,o,x.hp),0)}
+function fulfillCommission(index){
+ const o=S.commissions.orders[index];if(!o||o.done)return;const matching=eligibleHarvest(o);if(matching.length<o.qty)return msg('Harvest the requested healthy plants into your satchel first.');
+ const reward=commissionPayment(o,matching),remove=new Set(matching.slice(0,o.qty).map(x=>x.i));S.inventory.harvested=S.inventory.harvested.filter((_,i)=>!remove.has(i));S.coins+=reward;S.commissions.completed++;o.done=true;o.reward=reward;o.renewAt=Date.now()+86400000;save();render();msg('Commission complete! Earned '+reward.toLocaleString()+' coins.');
+}
+function renderSatchel(v){
+ const seeds=Object.entries(S.inventory.seeds).filter(([id,n])=>by(id)&&n>0),harvest=S.inventory.harvested;
+ v.innerHTML=`<div class="panel feature-heading">${uiIcon('satchel')}<h2>Your satchel</h2></div><section class="panel"><h3>Care supplies</h3><div class="inventory-grid">${Object.entries(supplyCatalog).map(([id,d])=>`<article class="inventory-item"><img src="art/care/${d.art}.png" alt=""><div><strong>${d.name}</strong><small>${S.supplies[id]} in bag</small></div></article>`).join('')}</div><button onclick="openSupplies()">${uiIcon('market')}Buy supplies</button></section><section class="panel"><h3>Seeds</h3><div class="inventory-grid">${seeds.length?seeds.map(([id,n])=>{const d=by(id);return `<article class="inventory-item"><img src="art/ui/action-seed.webp" alt=""><div><strong>${d.name}</strong><small>${n} seed${n===1?'':'s'}</small><div class="actions">${growingAreas(d).map(room=>`<button onclick="plant('${id}','${room}',true)">Plant ${room==='Garden'?'outdoors':'indoors'}</button>`).join('')}</div></div></article>`}).join(''):'<p class="muted">No seeds stored. Buy seeds in the market.</p>'}</div></section><section class="panel"><h3>Harvested plants</h3><div class="inventory-grid">${harvest.length?harvest.map((x,i)=>{const d=by(x.id);return `<article class="inventory-item harvest-item"><div class="harvest-art">${displayPlantArt(d,{...x,age:d.time,water:(d.moisture.min+d.moisture.max)/2,fertilizer:(d.feeding.min+d.feeding.max)/2,room:d.indoor?'Indoor':'Garden'})}</div><div><strong>${d.name}</strong>${mutationLabel(x)}<small>${Math.round(x.hp)}% health · ${value(x,d).toLocaleString()} coins</small><button onclick="sellHarvest(${i})">${uiIcon('coin')}Sell</button></div></article>`}).join(''):'<p class="muted">Harvest mature plants to store them for sale or commissions.</p>'}</div></section>`;
+}
+function renderCommissions(v){
+ refreshCommissions();
+ v.innerHTML=`<div class="panel feature-heading">${uiIcon('commission')}<div><h2>Gardening commissions</h2><small>${S.commissions.completed} completed</small></div></div><div class="feature-grid">${S.commissions.orders.map((o,i)=>{const d=by(o.id),matching=eligibleHarvest(o),count=matching.length,bonus=commissionBonus(d,o),min=commissionUnit(d,o,commissionHealth(o))*o.qty,max=commissionUnit(d,o,100)*o.qty,color=o.special==='color'?colorChoices(d).find(([file])=>file===o.variant)?.[1]:null;return `<article class="panel order-card"><div class="order-art">${art(d,{age:d.time,hp:100,variant:o.variant})}</div><h3>${o.qty} × ${d.name}</h3><p>${rarityNames[d.tier]} · ${o.special?'Special request · ':''}+${bonus}% above actual sale value</p><p>${color?color+' blooms · ':''}At least ${commissionHealth(o)}% health. No mutations.</p>${o.done?`<p><strong>${(o.reward??0).toLocaleString()} coins earned</strong></p><p>Completed · new request in ${duration(Math.max(0,(o.renewAt-Date.now())/1000))}</p>`:`<p><strong>${count>=o.qty?commissionPayment(o,matching).toLocaleString():min.toLocaleString()+'–'+max.toLocaleString()} coins</strong></p><p>${Math.min(count,o.qty)}/${o.qty} ready in satchel</p><button onclick="fulfillCommission(${i})" ${count<o.qty?'disabled':''}>${uiIcon('commission')}Deliver plants</button>`}</article>`}).join('')}</div>`;
+}
+function discoveryJournal(){return `<section class="panel"><h3>Rare mutations</h3><div class="inventory-grid">${Object.entries(mutations).map(([id,m])=>`<article class="inventory-item">${uiIcon('mutation')}<div><strong>${m.name}</strong><small>${S.mutationJournal[id]} discovered · ${m.multiplier}× sale value</small></div></article>`).join('')}</div></section><section class="panel"><h3>Garden visitors</h3><div class="inventory-grid">${Object.entries(visitors).map(([id,v])=>`<article class="inventory-item">${uiIcon(id)}<div><strong>${v.name}</strong><small>${S.visitor.seen[id]} greeted</small></div></article>`).join('')}</div></section>`}
 
 normalizeCare();
 let artSerial=0;
@@ -453,6 +575,7 @@ const paintedColors={
  snapdragon:[['05-mature','Rose pink'],['yellow','Golden yellow'],['crimson','Crimson red']]
 };
 const colorChoices=d=>paintedColors[paintedSpecies[d.id]]||[];
+normalizeDiscoveries();
 function bloomChoice(d,p){const choices=colorChoices(d);return choices.find(([file])=>file===p.variant)||choices[0]||['05-mature',''];}
 function pickBloom(d,random=Math.random){const choices=colorChoices(d);return choices.length?choices[Math.floor(random()*choices.length)][0]:'05-mature';}
 // New species support matched early-bloom and mature color artwork.
@@ -484,7 +607,7 @@ function art(d,p={age:d.time,hp:100}){
 if(paintedSpecies[d.id])return paintedPlantArt(d,p);
 const id='bot'+(++artSerial), f=Math.max(.07,Math.min(1,p.age/d.time)), h=p.hp, name=d.name.toLowerCase(), seed=d.id.split('-').reduce((a,b)=>a*101+Number(b),17);let state=seed;const rand=()=>((state=(state*1664525+1013904223)>>>0)/4294967296);const R=(a,b)=>a+(b-a)*rand();
 let hue= [42,35,265,330,350,215,48][(seed+1)%7];if(/rose|peony|pink|hibiscus|middlemist/.test(name))hue=340;if(/lavender|iris|violet|orchid/.test(name))hue=278;if(/sunflower|daffodil|marigold|dandelion/.test(name))hue=44;if(/jade vine|lotus/.test(name))hue=165;if(/black|chocolate/.test(name))hue=310;if(/ghost|moon|peace|daisy/.test(name))hue=48;
-const palettes=[48,43,268,320,12,340,350,48,48,335,280,340,15,40,218,270,345,265,35,245,320,335,275,42,345,350,280,260,48,325,48,210,330,345,320,270,340,65,350,280];if(d.id.startsWith("0-")&&Number(d.id.split("-")[1])<40)hue=palettes[Number(d.id.split("-")[1])];const dark=/black|chocolate/.test(name), pale=/ghost|moonflower|queen of|peace|daisy/.test(name), col=(l,s=75)=>`hsl(${h<35?35:hue},${h<35?25:s}%,${h<35?l*.65:l}%)`, green=h<25?'#735338':h<65?'#929044':'#397653';
+const palettes=[48,43,268,320,12,340,350,48,48,335,280,340,15,40,218,270,345,265,35,245,320,335,275,42,345,350,280,260,48,325,48,210,330,345,320,270,340,65,350,280];if(d.id.startsWith("0-")&&Number(d.id.split("-")[1])<40)hue=palettes[Number(d.id.split("-")[1])];if(p.hp>0&&mutationInfo(p))hue=mutationInfo(p).hue;const dark=/black|chocolate/.test(name), pale=/ghost|moonflower|queen of|peace|daisy/.test(name), col=(l,s=75)=>`hsl(${h<35?35:hue},${h<35?25:s}%,${h<35?l*.65:l}%)`, green=h<25?'#735338':h<65?'#929044':p.mutation==='gilded'?'#c1a33f':p.mutation==='amethyst'?'#9762aa':p.mutation==='opal'?'#71b6b2':'#397653';
 let a=`<svg viewBox="0 0 260 290" xmlns="http://www.w3.org/2000/svg" aria-label="${d.name} botanical illustration"><defs><filter id="${id}wash" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".19" numOctaves="3" seed="${seed%97}" result="grain"/><feColorMatrix in="grain" type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".23"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter><linearGradient id="${id}leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${h<35?'#bd9a63':'#c2d69a'}"/><stop offset=".27" stop-color="${green}"/><stop offset=".65" stop-color="${h<35?'#806044':'#225b43'}"/><stop offset="1" stop-color="#122f2b"/></linearGradient><linearGradient id="${id}pet" x1="0" y1="1" x2=".7" y2="0"><stop stop-color="${col(dark?12:38)}"/><stop offset=".35" stop-color="${col(dark?26:66)}"/><stop offset=".8" stop-color="${col(dark?45:pale?98:85)}"/><stop offset="1" stop-color="${col(dark?58:96,45)}"/></linearGradient><radialGradient id="${id}heart"><stop stop-color="#f9d88b"/><stop offset=".55" stop-color="#b77937"/><stop offset="1" stop-color="#513124"/></radialGradient><linearGradient id="${id}pot"><stop stop-color="#4a5148"/><stop offset=".18" stop-color="#a4b5a2"/><stop offset=".42" stop-color="#e4e3c8"/><stop offset=".68" stop-color="#879f8e"/><stop offset="1" stop-color="#354b45"/></linearGradient><radialGradient id="${id}shadow"><stop stop-color="#132a23" stop-opacity=".55"/><stop offset="1" stop-color="#132a23" stop-opacity="0"/></radialGradient><linearGradient id="${id}stem"><stop stop-color="#213d2b"/><stop offset=".45" stop-color="#a5bb75"/><stop offset="1" stop-color="#426b44"/></linearGradient></defs>`;
 if(p.room==="Indoor"||(!p.room&&d.indoor)){a+=potArt(potBy(p.potDesign),p.potColor,id+"-custom");for(let i=0;i<36;i++){R(89,171);R(207,215);R(.6,2.2)}}else{a+=`<ellipse cx="130" cy="270" rx="96" ry="15" fill="url(#${id}shadow)"/><ellipse cx="130" cy="260" rx="62" ry="12" fill="#51655a"/><ellipse cx="130" cy="256" rx="62" ry="10" fill="#b6c0a7"/><path d="M76 211 Q78 248 94 257 Q130 268 166 257 Q182 248 184 211Z" fill="url(#${id}pot)" stroke="#526a5d"/><path d="M83 232 Q130 248 177 232 M87 241 Q130 257 173 241" fill="none" stroke="#e5e0b8" opacity=".7" stroke-width="1.5"/>`;
 for(let i=0;i<9;i++){let x=94+i*9;a+=`<path d="M${x} 233 q-7 -8 0 -13 q7 5 0 13" fill="none" stroke="#647c68" opacity=".7"/>`}
@@ -569,11 +692,11 @@ function potArt(design,color,id){
  return `<defs><filter id="${filter}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="saturate" values="0" result="luminance"/><feComponentTransfer in="luminance" result="pigment"><feFuncR type="table" tableValues="${table(rgb[0])}"/><feFuncG type="table" tableValues="${table(rgb[1])}"/><feFuncB type="table" tableValues="${table(rgb[2])}"/><feFuncA type="identity"/></feComponentTransfer><feComposite in="pigment" in2="SourceGraphic" operator="arithmetic" k1="0" k2=".78" k3=".22" k4="0"/></filter><clipPath id="${clip}"><ellipse cx="130" cy="211" rx="${rx}" ry="${ry}"/></clipPath></defs><g filter="url(#${filter})" data-pot-color="${c}">${pic}</g><g clip-path="url(#${clip})">${pic}</g>`;
 }
 let potPending=null,potSerial=0;
-function openPotPicker(mode,target){
+function openPotPicker(mode,target,fromBag=false){
  const p=mode==='plant'?null:S.plants.find(x=>x.key===target);
  if(mode!=='plant'&&(!p||p.room!=='Indoor'))return;
  const design=mode==='repot'?potBy(p.potDesign):potCatalog[0];
- potPending={mode,target,design:design.id,color:mode==='repot'?safePotColor(p.potColor,design.color):design.color};
+ potPending={mode,target,fromBag,design:design.id,color:mode==='repot'?safePotColor(p.potColor,design.color):design.color};
  renderPotPicker();$('potPicker').showModal();
 }
 function potSelectionCost(){
@@ -586,7 +709,7 @@ function selectPot(id){if(!potPending)return;const d=potBy(id);if(potPending.des
 function colorPot(color){if(!potPending)return;potPending.color=safePotColor(color,potBy(potPending.design).color);$('potPreview').innerHTML=potPreview(potBy(potPending.design),potPending.color);const tile=document.querySelector?.('.pot-option.chosen svg');if(tile)tile.outerHTML=potPreview(potBy(potPending.design),potPending.color)}
 function cancelPot(){potPending=null;$('potPicker').close()}
 function renderPotPicker(){
- const q=potPending,design=potBy(q.design),p=q.mode==='plant'?null:S.plants.find(x=>x.key===q.target),seedPrice=q.mode==='plant'?by(q.target).price:0,total=seedPrice+potSelectionCost();
+ const q=potPending,design=potBy(q.design),p=q.mode==='plant'?null:S.plants.find(x=>x.key===q.target),seedPrice=q.mode==='plant'&&!q.fromBag?by(q.target).price:0,total=seedPrice+potSelectionCost();
  $('potPicker').innerHTML=`<div class="pot-heading"><div><h2>${q.mode==='repot'?'Customize pot':'Choose a pot'}</h2><p>${q.mode==='plant'?by(q.target).name:p?by(p.id).name:''} · Indoor</p></div><button onclick="cancelPot()">Cancel</button></div><div class="pot-preview-row"><div id="potPreview">${potPreview(design,q.color)}</div><div><strong>${design.name}</strong><label class="pot-color">Pot color <input type="color" value="${q.color}" oninput="colorPot(this.value)"></label><small>Custom colors are free.</small></div></div><div class="pot-list">${potCatalog.map(d=>`<button class="pot-option ${d.id===q.design?'chosen':''}" aria-pressed="${d.id===q.design}" onclick="selectPot('${d.id}')">${potPreview(d,d.id===q.design?q.color:d.color)}<strong>${d.name}</strong><small>${d.price?d.price+' coins':'Free'}</small></button>`).join('')}</div><div class="pot-footer"><p>${q.mode==='plant'?'Seed: '+seedPrice.toLocaleString()+' · ':''}Pot: ${potSelectionCost()} · <b>Total: ${total.toLocaleString()} coins</b></p><small>Balance: ${S.coins.toLocaleString()} coins</small><p id="potError" role="status"></p><button onclick="confirmPot()">${q.mode==='repot'?'Apply pot':'Plant indoors'}</button></div>`;
 }
 function confirmPot(){
@@ -598,34 +721,36 @@ function confirmPot(){
  if(q.mode==='propagate'&&p.age<d.time)return error('Wait until this plant is mature.');
  const slot=q.mode==='repot'?p.plotSlot:firstFreeSlot('Indoor',q.mode==='plant'&&seedTarget?.room==='Indoor'?seedTarget.slot:null);
  if(q.mode!=='repot'&&slot<0)return error('No free indoor plots.');
- const total=(q.mode==='plant'?d.price:0)+potSelectionCost();
+ if(q.mode==='plant'&&q.fromBag&&!seedCount(d.id))return error('No seed in your satchel.');
+ const total=(q.mode==='plant'&&!q.fromBag?d.price:0)+potSelectionCost();
  if(S.coins<total)return error('Not enough coins for this selection.');
- S.coins-=total;
+ S.coins-=total;if(q.mode==='plant'&&q.fromBag)takeSeed(d.id);
  const pot={potDesign:design.id,potColor:color};
  if(q.mode==='repot')Object.assign(p,pot);
- else if(q.mode==='propagate')S.plants.push({...p,...pot,plotSlot:slot,key:Date.now()+Math.random(),age:0,...newCare(d)});
+ else if(q.mode==='propagate')S.plants.push({...p,...pot,mutation:null,mutationChecked:false,plotSlot:slot,key:Date.now()+Math.random(),age:0,...newCare(d)});
  else S.plants.push({key:Date.now()+Math.random(),id:d.id,room:'Indoor',plotSlot:slot,variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d),...pot});
  if(q.mode==='plant')focusPlot('Indoor',slot);else if(q.mode==='propagate')seedTarget=null;
  cancelPot();save();tab='Indoor';render();if(q.mode!=='plant')inspect(p.key);
 }
 function growingAreas(d){return d.group==='Exotic flowers'?['Garden','Indoor']:d.indoor?['Indoor']:['Garden']}
-function plant(id,room){let d=by(id);if(!d)return;const areas=growingAreas(d);room=room??areas[0];if(!areas.includes(room))return msg('This plant cannot grow in that area.');if(roomUsed(room)>=roomCapacity(room))return msg('No free '+(room==='Indoor'?'indoor':'outdoor')+' plots. Purchase one in '+room+' first.');if(room==='Indoor'){openPotPicker('plant',id);return;}const slot=firstFreeSlot(room,seedTarget?.room===room?seedTarget.slot:null);if(slot<0)return msg('No free plots.');if(!money(d.price))return;S.plants.push({key:Date.now()+Math.random(),id,room,plotSlot:slot,variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d)});focusPlot(room,slot);save();tab=room;render()}
-function duration(s){return s<60?Math.ceil(s)+'s':s<3600?Math.ceil(s/60)+'m':s<86400?(s/3600).toFixed(1)+'h':(s/86400).toFixed(1)+'d'}const tabs=[['Garden','garden'],['Indoor','indoor'],['Market','market'],['Decor','decor'],['Journal','journal'],['Settings','settings']];
-function uiIcon(name){return '<img class="action-icon" src="art/ui/'+(name==='coin'?'coin':'action-'+name)+'.webp" alt="" aria-hidden="true">'}
+function plant(id,room,fromBag=false){let d=by(id);if(!d)return;const areas=growingAreas(d);room=room??areas[0];if(!areas.includes(room))return msg('This plant cannot grow in that area.');if(roomUsed(room)>=roomCapacity(room))return msg('No free '+(room==='Indoor'?'indoor':'outdoor')+' plots. Purchase one in '+room+' first.');if(fromBag&&!seedCount(id))return msg('No seed in your satchel.');if(room==='Indoor'){openPotPicker('plant',id,fromBag);return;}const slot=firstFreeSlot(room,seedTarget?.room===room?seedTarget.slot:null);if(slot<0)return msg('No free plots.');if(fromBag?!takeSeed(id):!money(d.price))return;S.plants.push({key:Date.now()+Math.random(),id,room,plotSlot:slot,variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d)});focusPlot(room,slot);save();tab=room;render()}
+function duration(s){return s<60?Math.ceil(s)+'s':s<3600?Math.ceil(s/60)+'m':s<86400?(s/3600).toFixed(1)+'h':(s/86400).toFixed(1)+'d'}const tabs=[['Garden','garden'],['Indoor','indoor'],['Market','market'],['Decor','decor'],['Satchel','satchel'],['Commissions','commission'],['Journal','journal'],['Settings','settings']];
+function uiIcon(name){return '<img class="action-icon" src="art/ui/'+(name==='coin'?'coin':'action-'+name)+(name==='satchel'?'.png':'.webp')+'" alt="" aria-hidden="true">'}
 let lastNavTab=null,marketFilter='All',marketQuery='',marketLimit=18;
 const rarityNames=['Common','Uncommon','Rare','Epic','Legendary'];
 let previousBalance=null,coinTimeout;
 function updateBalance(){const el=$('coins');el.textContent=S.coins.toLocaleString()+' coins';if(previousBalance!==null&&S.coins>previousBalance){clearTimeout(coinTimeout);el.classList?.remove('coin-earned');void el.offsetWidth;el.classList?.add('coin-earned');coinTimeout=setTimeout(()=>el.classList?.remove('coin-earned'),850)}previousBalance=S.coins}
 function plotStatus(p,d){return plantStatus(p)==='Healthy'?(p.age>=d.time?'Mature':duration(d.time-p.age)+' remaining'):plantStatus(p)}
-function artSignature(p,d){return [Math.floor(p.age/d.time*50),Math.floor(p.hp/5),plantStatus(p),p.variant,p.potDesign,p.potColor].join('|')}
+function artSignature(p,d){return [Math.floor(p.age/d.time*50),Math.floor(p.hp/5),plantStatus(p),p.variant,p.potDesign,p.potColor,p.mutation].join('|')}
 function gardenPlant(p){
  const d=by(p.id),status=plantStatus(p),color=revealedColor(d,p);
  return `<div class="plant" data-plant-key="${p.key}" data-art-signature="${artSignature(p,d)}" role="button" tabindex="0" onclick="inspect(${p.key})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspect(${p.key})}" aria-label="Care for ${d.name}">
- ${displayPlantArt(d,p)}<div class="plant-label ${status!=='Healthy'?'afflicted':''} ${p.hp<=0?'dead-label':''}"><strong>${d.name}</strong><small class="plant-color" ${color?'':'hidden'}>${color||''}</small><small class="plant-status">${plotStatus(p,d)}</small><div class="meter" aria-label="Growth progress"><i style="width:${p.age/d.time*100}%"></i></div></div></div>`;
+ ${displayPlantArt(d,p)}<div class="plant-label ${status!=='Healthy'?'afflicted':''} ${p.hp<=0?'dead-label':''}"><strong>${d.name}</strong><span class="plant-mutation">${mutationLabel(p)}</span><small class="plant-color" ${color?'':'hidden'}>${color||''}</small><small class="plant-status">${plotStatus(p,d)}</small><div class="meter" aria-label="Growth progress"><i style="width:${p.age/d.time*100}%"></i></div></div></div>`;
 }
 function refreshGarden(){
  if(tab!=='Garden'&&tab!=='Indoor')return;
  const root=$('view');
+ const spot=$('visitorSpot');if(spot&&tab==='Garden'){const markup=visitorMarkup();if(spot.innerHTML!==markup)spot.innerHTML=markup;}
  if(!root.querySelectorAll)return render();
  const cards=[...root.querySelectorAll('[data-plant-key]')],plants=pagePlants(tab);
  if(cards.length!==plants.length||cards.some((el,i)=>Number(el.dataset.plantKey)!==plants[i].key))return render();
@@ -634,6 +759,7 @@ function refreshGarden(){
   if(el.dataset.artSignature!==signature){el.querySelector('.plant-art-wrap').outerHTML=displayPlantArt(d,p);el.dataset.artSignature=signature}
   const label=el.querySelector('.plant-label');label.classList.toggle('afflicted',status!=='Healthy');label.classList.toggle('dead-label',p.hp<=0);
   label.querySelector('.plant-status').textContent=plotStatus(p,d);label.querySelector('.meter i').style.width=(p.age/d.time*100)+'%';
+  const mutationEl=label.querySelector('.plant-mutation');if(mutationEl&&mutationEl.innerHTML!==mutationLabel(p))mutationEl.innerHTML=mutationLabel(p);
   const color=revealedColor(d,p),colorLabel=label.querySelector('.plant-color');colorLabel.textContent=color||'';colorLabel.hidden=!color;
  });
 }
@@ -654,17 +780,19 @@ function render(){
  if(tab==='Garden'||tab==='Indoor'){
   const capacity=roomCapacity(tab),nextCost=plotCost(tab),page=currentPage(tab),pages=pageCount(tab),start=page*PLOTS_PER_PAGE,end=Math.min(start+PLOTS_PER_PAGE,capacity),ps=pagePlants(tab),slots=new Map(ps.map(p=>[p.plotSlot,p])),overflow=S.plants.filter(p=>p.room===tab&&p.plotSlot>=capacity);
   const pager=pages>1?`<div class="garden-pager" aria-label="Garden pages"><button class="page-arrow" aria-label="Previous page" onclick="changeGardenPage(-1)" ${page===0?'disabled':''}>${uiIcon('arrow-left')}</button><span class="page-number">Page ${page+1} / ${pages}</span><button class="page-arrow" aria-label="Next page" onclick="changeGardenPage(1)" ${page===pages-1?'disabled':''}>${uiIcon('arrow-right')}</button></div>`:'';
-  v.innerHTML=`<div class="garden-page"><div class="garden-tools">${pager}<div class="plot-count">${roomUsed(tab)}/${capacity} plots used</div><button onclick="buyPlot('${tab}')" ${Number.isFinite(nextCost)?'':'disabled'}>${uiIcon('plot')}${Number.isFinite(nextCost)?'Buy '+(tab==='Indoor'?'indoor':'outdoor')+' plot · '+nextCost.toLocaleString()+' coins':'All 50 plots unlocked'}</button><button class="secondary" onclick="openDecor(tab)">${uiIcon('decor')}Change background</button></div><div class="plots">${Array.from({length:Math.max(0,end-start)},(_,index)=>{const slot=start+index,p=slots.get(slot);return p?gardenPlant(p):`<button class="empty-plot" onclick="openSeedMarket(${slot})" aria-label="Plant a seed in plot ${slot+1}"><img class="plot-art" src="art/ui/plot-${tab==='Indoor'?'indoor':'garden'}.webp" alt=""><strong>Plant a seed</strong><small>Plot ${slot+1}</small></button>`}).join('')}${capacity===0?'<div class="plot-locked">No indoor plots yet. Purchase your first indoor plot to start growing inside.</div>':''}</div>${overflow.length&&page===pages-1?`<details class="panel legacy-plants"><summary>Extra plants from your previous garden (${overflow.length})</summary><p>Tend or sell these plants to make room.</p><div class="actions">${overflow.map(p=>`<button onclick="inspect(${p.key})">${by(p.id).name}</button>`).join('')}</div></details>`:''}</div>`;
+  v.innerHTML=`<div class="garden-page"><div class="garden-tools">${pager}<div class="plot-count">${roomUsed(tab)}/${capacity} plots used</div><button onclick="buyPlot('${tab}')" ${Number.isFinite(nextCost)?'':'disabled'}>${uiIcon('plot')}${Number.isFinite(nextCost)?'Buy '+(tab==='Indoor'?'indoor':'outdoor')+' plot · '+nextCost.toLocaleString()+' coins':'All 50 plots unlocked'}</button><button class="secondary" onclick="openDecor(tab)">${uiIcon('decor')}Change background</button></div>${tab==='Garden'?'<div id="visitorSpot" class="visitor-spot">'+visitorMarkup()+'</div>':''}<div class="plots">${Array.from({length:Math.max(0,end-start)},(_,index)=>{const slot=start+index,p=slots.get(slot);return p?gardenPlant(p):`<button class="empty-plot" onclick="openSeedMarket(${slot})" aria-label="Plant a seed in plot ${slot+1}"><img class="plot-art" src="art/ui/plot-${tab==='Indoor'?'indoor':'garden'}.webp" alt=""><strong>Plant a seed</strong><small>Plot ${slot+1}</small></button>`}).join('')}${capacity===0?'<div class="plot-locked">No indoor plots yet. Purchase your first indoor plot to start growing inside.</div>':''}</div>${overflow.length&&page===pages-1?`<details class="panel legacy-plants"><summary>Extra plants from your previous garden (${overflow.length})</summary><p>Tend or sell these plants to make room.</p><div class="actions">${overflow.map(p=>`<button onclick="inspect(${p.key})">${by(p.id).name}</button>`).join('')}</div></details>`:''}</div>`;
 
- }else if(tab==='Market'){
+ }else if(tab==='Satchel')renderSatchel(v);
+ else if(tab==='Commissions')renderCommissions(v);
+ else if(tab==='Market'){
   v.innerHTML=`<div class="panel"><h2>Garden supplies</h2><div id="supplyMarket" class="supply-market"></div></div><div class="panel"><div class="market-heading"><h2>Seed & plant nursery</h2><div class="market-controls"><input id="seedSearch" type="search" aria-label="Search plants" placeholder="Find a plant…" oninput="setMarketSearch(this.value)"><select id="filter" aria-label="Plant category" onchange="setMarketFilter(this.value)"><option>All</option>${groups.map(g=>`<option>${g[0]}</option>`).join('')}</select></div></div><div id="marketCount" class="results-count"></div></div><div class="shop" id="stock"></div><div class="market-more" id="marketMore"><button onclick="moreSeeds()">Show more plants</button></div>`;
   $('seedSearch').value=marketQuery;$('filter').value=marketFilter;renderSupplies();market();
  }else if(tab==='Decor')renderDecor();
  else if(tab==='Journal'){
   const unlocked=catalog.filter(d=>S.seen.includes(d.id)).length;
-  v.innerHTML=`<div class="panel"><h2>Botanical journal</h2><div class="journal-progress"><strong>${unlocked} / ${catalog.length} discovered</strong><small>Mature a plant to discover it.</small></div><div class="meter"><i style="width:${unlocked/catalog.length*100}%"></i></div></div>${groups.map(([name])=>`<section class="journal-group"><h3>${name}</h3><div class="journal-grid">${catalog.filter(d=>d.group===name).map(d=>{const found=S.seen.includes(d.id);return `<div class="journal-entry ${found?'discovered':''}"><span class="journal-mark" aria-label="${found?'Discovered':'Not discovered'}">${found?'✓':'○'}</span><div><strong>${d.name}</strong><small>${duration(d.time)} · ${rarityNames[d.tier]}</small></div></div>`}).join('')}</div></section>`).join('')}`;
+  v.innerHTML=`${discoveryJournal()}<div class="panel"><h2>Botanical journal</h2><div class="journal-progress"><strong>${unlocked} / ${catalog.length} discovered</strong><small>Mature a plant to discover it.</small></div><div class="meter"><i style="width:${unlocked/catalog.length*100}%"></i></div></div>${groups.map(([name])=>`<section class="journal-group"><h3>${name}</h3><div class="journal-grid">${catalog.filter(d=>d.group===name).map(d=>{const found=S.seen.includes(d.id);return `<div class="journal-entry ${found?'discovered':''}"><span class="journal-mark" aria-label="${found?'Discovered':'Not discovered'}">${found?'✓':'○'}</span><div><strong>${d.name}</strong><small>${duration(d.time)} · ${rarityNames[d.tier]}</small></div></div>`}).join('')}</div></section>`).join('')}`;
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 43 · Compact five-column garden</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 44 · Garden discoveries</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}
@@ -676,12 +804,12 @@ function market(){
  const visible=matches.slice(0,marketLimit);
  $('marketCount').textContent=`Showing ${visible.length} of ${matches.length} plants`;
  $('marketMore').style?$('marketMore').style.display=matches.length>visible.length?'flex':'none':null;
- $('stock').innerHTML=visible.length?visible.map(d=>`<article><div class="seed-art">${art(d)}</div><div class="seed-title"><strong>${d.name}</strong><span class="rarity tier-${d.tier}">${rarityNames[d.tier]}</span></div><p class="seed-botany">${d.botany.taxon}</p><div class="seed-meta"><span>${duration(d.time)} to grow</span><span>Water ${d.moisture.min}–${d.moisture.max}%</span><span>Fertilizer ${d.feeding.min}–${d.feeding.max}%</span></div><div class="seed-finance"><div><small>Healthy sale</small><b>${d.payout.toLocaleString()}</b></div><div><small>Profit before care</small><b class="profit">+${(d.payout-d.price).toLocaleString()}</b></div></div>${colorChoices(d).length?`<p class="seed-colors">3 bloom colors · ${usesEarlyColor(d)?'early bloom':'maturity'}</p>`:''}<div class="seed-cost"><span>Seed</span><b>${d.price===0?'Free':d.price.toLocaleString()+' coins'}</b></div>${d.group==='Exotic flowers'?`<div class="exotic-plant-actions">${growingAreas(d).map(room=>`<button onclick="plant('${d.id}','${room}')">Plant ${room==='Indoor'?'indoors':'outdoors'}</button><small>${Math.max(0,roomCapacity(room)-roomUsed(room))} free ${room==='Indoor'?'indoor':'outdoor'} plots</small>`).join('')}</div>`:`<button onclick="plant('${d.id}')">${d.price===0?'Plant free':'Buy & plant'}</button>`}</article>`).join(''):'<div class="panel empty-results">No plants match your search.</div>';
+ $('stock').innerHTML=visible.length?visible.map(d=>`<article><div class="seed-art">${art(d)}</div><div class="seed-title"><strong>${d.name}</strong><span class="rarity tier-${d.tier}">${rarityNames[d.tier]}</span></div><p class="seed-botany">${d.botany.taxon}</p><div class="seed-meta"><span>${duration(d.time)} to grow</span><span>Water ${d.moisture.min}–${d.moisture.max}%</span><span>Fertilizer ${d.feeding.min}–${d.feeding.max}%</span></div><div class="seed-finance"><div><small>Healthy sale</small><b>${d.payout.toLocaleString()}</b></div><div><small>Profit before care</small><b class="profit">+${(d.payout-d.price).toLocaleString()}</b></div></div>${colorChoices(d).length?`<p class="seed-colors">3 bloom colors · ${usesEarlyColor(d)?'early bloom':'maturity'}</p>`:''}<div class="seed-cost"><span>Seed</span><b>${d.price===0?'Free':d.price.toLocaleString()+' coins'}</b></div>${d.group==='Exotic flowers'?`<div class="exotic-plant-actions">${growingAreas(d).map(room=>`<button onclick="plant('${d.id}','${room}')">Plant ${room==='Indoor'?'indoors':'outdoors'}</button><small>${Math.max(0,roomCapacity(room)-roomUsed(room))} free ${room==='Indoor'?'indoor':'outdoor'} plots</small>`).join('')}</div>`:`<button onclick="plant('${d.id}')">${d.price===0?'Plant free':'Buy & plant'}</button>`}<button class="secondary seed-bag-button" onclick="buySeed('${d.id}')">${uiIcon('seed')}${d.price===0?'Store free seed':'Buy seed for satchel'}</button></article>`).join(''):'<div class="panel empty-results">No plants match your search.</div>';
 }
 function inspect(key){
  const prevSelected=selected,dialog=$('detail'),scroll=dialog.open&&prevSelected===key?dialog.scrollTop:0;selected=key;
  const p=S.plants.find(p=>p.key===key);if(!p)return;const d=by(p.id),dead=p.hp<=0,status=plantStatus(p);
- dialog.innerHTML=`<div class="dialog-heading"><div><h2>${d.name}</h2>${colorChoices(d).length?`<small class="muted">Bloom color: ${revealedColor(d,p)||(usesEarlyColor(d)?'Revealed at early bloom':'Revealed at maturity')}</small>`:''}</div><button class="secondary" onclick="detail.close()">Close</button></div>
+ dialog.innerHTML=`<div class="dialog-heading"><div><h2>${d.name}</h2>${mutationLabel(p)}${colorChoices(d).length?`<small class="muted">Bloom color: ${revealedColor(d,p)||(usesEarlyColor(d)?'Revealed at early bloom':'Revealed at maturity')}</small>`:''}</div><button class="secondary" onclick="detail.close()">Close</button></div>
  <div class="care-overview"><div id="careArt" class="care-illustration">${displayPlantArt(d,p)}</div><div><p class="condition-status ${status!=='Healthy'?'critical':''}">${status}${dead?'':p.age>=d.time?' · Mature':' · '+duration(d.time-p.age)+' to maturity'}</p>
  ${dead?`<p>This plant cannot recover or be sold.</p><button class="toss-button" onclick="care('toss')">${uiIcon('toss')}Toss It</button><p class="muted">Permanently removes this plant. No coins earned.</p>`:`
  ${[['Health',p.hp],['Water',p.water],['Fertilizer',p.fertilizer]].map(([n,x])=>{const health=n==='Health',profile=n==='Water'?d.moisture:d.feeding,warning=!health&&(n==='Water'?!!waterState(d,p):x>d.feeding.burn||x<d.feeding.critical);return `<div class="care-stat ${warning?'care-warning':''}"><span>${n}</span><span>${Math.round(x)}%${health?'':' / 200%'}</span></div><div class="meter ${health?'':'extended-meter'} ${warning?'excess-meter':''}"><i style="width:${health?x:x/2}%"></i>${health?'':`<span class="ideal-band" style="left:${profile.min/2}%;width:${(profile.max-profile.min)/2}%" aria-hidden="true"></span><b aria-hidden="true"></b>`}</div>${health?'':`<small class="meter-ideal">Ideal: ${profile.min}–${profile.max}%</small>`}`}).join('')}
@@ -697,11 +825,11 @@ function inspect(key){
  <div class="care-grid"><div><button onclick="care('water')">${uiIcon('water')}Water Plant</button><small>Free · moisture +20 (max 200%)</small></div><div><button onclick="care('drain')">${uiIcon('drain')}Remove Excess Water</button><small>Free · moisture −25 points</small></div>
  ${[['fertilizer','Fertilize',d.feeding.burn<=10?'Not needed; fertilizer can damage this plant. +20 points.':`Fertilizer +${d.feeding.dose} points (max 200%).`],['pest','Apply Pest Killer','Removes pests · 24h protection.'],['weed','Apply Weed Killer','Removes weeds · 24h protection.']].map(([id,label,desc])=>`<div><button class="supply-action" onclick="care('${id}')"><img src="art/care/${supplyCatalog[id].art}.png" alt="">${label}</button><small>${S.supplies[id]} in bag · ${desc}</small></div>`).join('')}
  <div><button class="secondary" onclick="openSupplies()">${uiIcon('market')}Buy Supplies</button><small>Visit the market to restock.</small></div>
- <div><button ${p.age<d.time?'disabled':''} onclick="care('sell')">${uiIcon('coin')}Sell Plant</button><small>Earn ${value(p,d).toLocaleString()} coins · removes mature plant</small></div><div><button ${p.age<d.time?'disabled':''} onclick="care('propagate')">${uiIcon('propagate')}Propagate</button><small>${p.room==='Indoor'?'Free cutting · choose a pot':'Free cutting · requires empty plot'}</small></div></div>`}
+ <div><button ${p.age<d.time?'disabled':''} onclick="care('sell')">${uiIcon('coin')}Sell Plant</button><small>Earn ${value(p,d).toLocaleString()} coins · removes mature plant</small></div><div><button ${p.age<d.time?'disabled':''} onclick="care('harvest')">${uiIcon('satchel')}Harvest to Satchel</button><small>Store this mature plant for sale or a commission.</small></div><div><button ${p.age<d.time?'disabled':''} onclick="care('propagate')">${uiIcon('propagate')}Propagate</button><small>${p.room==='Indoor'?'Free cutting · choose a pot':'Free cutting · requires empty plot'}</small></div></div>`}
  <p id="careFeedback" role="status"></p>`;
  if(!dialog.open)dialog.showModal();else dialog.scrollTop=scroll;
 }
-function value(p,d){return p.hp<=0?0:Math.max(1,Math.floor(d.payout*p.hp/100))}
+function value(p,d){return p.hp<=0?0:Math.max(1,Math.floor(d.payout*p.hp/100*(mutationInfo(p)?.multiplier||1)))}
 function care(a){
  tick();const p=S.plants.find(x=>x.key===selected);if(!p)return;const d=by(p.id);let applied=null;
  if(p.hp<=0){
@@ -720,10 +848,11 @@ function care(a){
   if(a==='fertilizer')p.fertilizer=clampCare(p.fertilizer+d.feeding.dose);else {p.ill=null;p.illAge=0;if(a==='pest')p.pestShield=86400;else p.weedShield=86400;}
   applied=a;
  }
+ else if(a==='harvest'){if(!harvestPlant(p,d))return;$('detail').close();save();render();msg(d.name+' harvested to your satchel.');return}
  else if(a==='sell'){if(p.age<d.time)return;S.coins+=value(p,d);S.plants=S.plants.filter(x=>x!==p);$('detail').close();save();render();return}
- else if(a==='propagate'){if(p.age<d.time)return;if(p.room==='Indoor'&&roomUsed(p.room)<roomCapacity(p.room)){openPotPicker('propagate',p.key);return}if(roomUsed(p.room)<roomCapacity(p.room)){const slot=firstFreeSlot(p.room);if(slot<0)return careFeedback('No free space.');S.plants.push({...p,plotSlot:slot,key:Date.now()+Math.random(),age:0,...newCare(d)});msg('Cutting planted.')}else return careFeedback('No free space.')}
+ else if(a==='propagate'){if(p.age<d.time)return;if(p.room==='Indoor'&&roomUsed(p.room)<roomCapacity(p.room)){openPotPicker('propagate',p.key);return}if(roomUsed(p.room)<roomCapacity(p.room)){const slot=firstFreeSlot(p.room);if(slot<0)return careFeedback('No free space.');S.plants.push({...p,mutation:null,mutationChecked:false,plotSlot:slot,key:Date.now()+Math.random(),age:0,...newCare(d)});msg('Cutting planted.')}else return careFeedback('No free space.')}
  else return;
  save();render();inspect(selected);if(applied){if(supplyCatalog[applied])careFeedback(supplyCatalog[applied].name+' applied.');animateCare(applied)}
 }
-function exportSave(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='botanical-save.json';a.click()}async function importSave(el){try{let x=JSON.parse(await el.files[0].text());if(!Array.isArray(x.plants)||!Number.isFinite(x.coins)||!x.plants.every(p=>by(p.id)))throw Error();S=x;normalizeDecor();normalizePlots();migrateEconomy();normalizeCare();tick();render();msg('Save imported.')}catch{msg('Invalid save file.')}}tick();render();setInterval(()=>{tick();refreshGarden()},5000);if('serviceWorker'in navigator){let hadWorker=!!navigator.serviceWorker.controller;let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadWorker&&!refreshing){refreshing=true;location.reload();}hadWorker=true;});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});}
+function exportSave(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='botanical-save.json';a.click()}async function importSave(el){try{let x=JSON.parse(await el.files[0].text());if(!Array.isArray(x.plants)||!Number.isFinite(x.coins)||!x.plants.every(p=>by(p.id)))throw Error();S=x;normalizeDecor();normalizePlots();migrateEconomy();normalizeCare();normalizeDiscoveries();tick();render();msg('Save imported.')}catch{msg('Invalid save file.')}}tick();render();setInterval(()=>{tick();refreshGarden()},5000);if('serviceWorker'in navigator){let hadWorker=!!navigator.serviceWorker.controller;let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadWorker&&!refreshing){refreshing=true;location.reload();}hadWorker=true;});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});}
 </script></body></html>

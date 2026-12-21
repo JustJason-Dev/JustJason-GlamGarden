@@ -18,3 +18,6 @@ GARDEN PANSY (catalog 0-2)
 
 GARDEN PETUNIA (catalog 0-3)
 16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, violet and red picotee bonus artwork. Pests deliberately enlarged for display readability. Gallery: art/petunia/gallery.html. Early afflictions retain their stage silhouettes; bonus color variants do not change gameplay. References: https://extension.okstate.edu/programs/plant-id/plant-profiles/petunia ; https://ipm.ucanr.edu/home-and-landscape/petunia/
+
+ZINNIA (catalog 0-4)
+16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, pink and orange bonus artwork. Pests deliberately enlarged for display readability. Gallery: art/zinnia/gallery.html. Early afflictions retain stage silhouettes; bonus colors do not change gameplay. References: https://plants.ces.ncsu.edu/plants/zinnia-elegans/ ; https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-minnesota/yard-and-garden-problems/powdery-mildew-flower-garden

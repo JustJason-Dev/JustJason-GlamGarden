@@ -1,0 +1,10 @@
+ECONOMY REBALANCE
+Common: 30 seconds–15 minutes, 6–60 buy, 11–190 sell.
+Uncommon: 30 minutes–3 hours, 120–700 buy, 370–1,720 sell.
+Rare: 6–24 hours, 1,500–6,000 buy, 3,660–15,600 sell.
+Epic: 2–3 days, 12,000–18,000 buy, 32,160–49,680 sell.
+Legendary: 5–7 days, 30,000–42,000 buy, 87,600–129,360 sell.
+Dandelion remains the exception: free, 60 seconds, 1 coin payout.
+Rates are healthy-plant base values excluding optional care costs. Each longer growth time gives greater net seed-to-sale profit, while short-term plants earn an active-play premium per plot/hour (30 seconds: 600; 2–5 minutes: 540; 15 minutes: 520; 30 minutes: 500). Sale value scales with health. The nursery now shows healthy sale value and net profit before care costs. Previously existing rarity labels are unchanged. Existing plant ages migrate by original growth percentage once per save; fully mature plants stay fully mature. Existing plants receive the new sale prices, including any existing plants bought at older prices. Coins and background ownership remain unchanged. All paid background prices remain 1,000–250,000 coins.
+
+ACTIVE GARDENER UPDATE: Higher short-term sale values for all 30-second, 2-minute, 5-minute, 15-minute and 30-minute paid plants. Seed cost, growth times, rarity, other plant payouts, free dandelion, backgrounds and saved progress are unchanged.

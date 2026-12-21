@@ -12,3 +12,6 @@ References: https://plants.ces.ncsu.edu/plants/bellis-perennis/ ; https://ipm.uc
 
 FRENCH MARIGOLD (catalog 0-1)
 16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, bicolor and golden bonus artwork. Aphids and mites intentionally enlarged for readability at game thumbnail size; no economy or mechanics change. Gallery: art/marigold/gallery.html. Early afflictions retain their stage silhouettes. References: https://plants.ces.ncsu.edu/plants/tagetes-patula/ ; https://gardening.cornell.edu/homegardening/scene6cc9.html
+
+GARDEN PANSY (catalog 0-2)
+16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, violet and orange bonus artwork. Aphids and mites are deliberately enlarged for thumbnail readability and afflictions have strong visual symptoms. Gallery: art/pansy/gallery.html. Early afflictions retain their stage silhouettes; bonus color variants do not change gameplay. References: https://plants.ces.ncsu.edu/plants/viola-x-wittrockiana/ ; https://yardandgarden.extension.iastate.edu/how-to/growing-pansies-violas

@@ -15,3 +15,6 @@ FRENCH MARIGOLD (catalog 0-1)
 
 GARDEN PANSY (catalog 0-2)
 16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, violet and orange bonus artwork. Aphids and mites are deliberately enlarged for thumbnail readability and afflictions have strong visual symptoms. Gallery: art/pansy/gallery.html. Early afflictions retain their stage silhouettes; bonus color variants do not change gameplay. References: https://plants.ces.ncsu.edu/plants/viola-x-wittrockiana/ ; https://yardandgarden.extension.iastate.edu/how-to/growing-pansies-violas
+
+GARDEN PETUNIA (catalog 0-3)
+16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, violet and red picotee bonus artwork. Pests deliberately enlarged for display readability. Gallery: art/petunia/gallery.html. Early afflictions retain their stage silhouettes; bonus color variants do not change gameplay. References: https://extension.okstate.edu/programs/plant-id/plant-profiles/petunia ; https://ipm.ucanr.edu/home-and-landscape/petunia/

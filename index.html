@@ -119,6 +119,47 @@ main{display:flex;flex-direction:column;width:100%;max-width:none;min-height:100
 .app-shell.scene:before{background-size:cover;background-position:center center}
 @media(max-width:560px){main{padding:6px}.app-shell.scene{padding:8px;border-radius:17px}.app-shell .plots{padding-top:clamp(10px,4vh,30px)}}
 @media(max-width:300px){.app-shell .plots{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact header and a consistent 10-slot, five-by-two page layout. */
+main{padding:4px}
+.app-shell.scene{padding:6px 8px 8px;border-radius:18px}
+.app-shell .tab-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin:0 0 5px;padding:0;flex:none}
+.app-shell .tab-bar nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;min-width:0;padding:1px 0 4px;overflow:visible}
+.app-shell .tab-bar nav button{min-width:0;padding:6px 4px;gap:4px;font-size:clamp(11px,1.15vw,14px);line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.app-shell .tab-bar nav button span{min-width:0;overflow-wrap:normal}
+.app-shell .tab-bar .action-icon{width:24px;height:24px}
+.app-shell .tab-bar #coins{justify-self:end;margin:0;min-width:0;padding:5px 8px;font-size:13px;white-space:nowrap}
+.app-shell .tab-bar #coins:before{width:28px;height:28px}
+.app-shell .garden-page>.garden-tools{margin:0;gap:5px;padding:0;max-width:100%}
+.app-shell .garden-tools button{font-size:12px;min-height:32px;padding:5px 9px}
+.app-shell .plot-count{padding:5px 8px}
+.app-shell .plots{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:clamp(4px,1vw,14px);padding-top:12px;align-items:end}
+.app-shell .plots>*{min-width:0;justify-self:center;width:100%}
+.app-shell .plots .plot-locked{grid-column:1/-1}
+.app-shell .plots .plant-label,.app-shell .plots .empty-plot strong{max-width:100%;overflow-wrap:anywhere}
+.app-shell .plots .empty-plot .plot-art{height:clamp(55px,14vw,175px)}
+@media(max-width:900px){
+ .app-shell .tab-bar nav button{flex-direction:column;gap:2px;padding:4px 2px;font-size:11px}
+ .app-shell .tab-bar .action-icon{width:22px;height:22px}
+}
+@media(max-width:560px){
+ main{padding:3px}
+ .app-shell.scene{padding:5px 5px 7px;border-radius:14px}
+ .app-shell .tab-bar{grid-template-columns:minmax(0,1fr);gap:2px;margin-bottom:4px}
+ .app-shell .tab-bar nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:0 0 3px}
+ .app-shell .tab-bar nav button{font-size:clamp(8px,2.6vw,11px);min-width:0;padding:4px 0;gap:2px;flex-direction:column}
+ .app-shell .tab-bar #coins{padding:3px 6px;font-size:11px}
+ .app-shell .tab-bar #coins:before{width:22px;height:22px}
+ .app-shell .garden-tools button{font-size:10px;min-height:30px;padding:4px 6px;white-space:normal}
+ .app-shell .plots{gap:4px;padding-top:8px}
+ .app-shell .plots .empty-plot .plot-art{height:clamp(42px,15vw,90px)}
+ .app-shell .plots .empty-plot strong{font-size:clamp(8px,2.25vw,11px);padding:3px 2px;line-height:1.15}
+ .app-shell .plots .empty-plot small{font-size:9px;padding:1px 3px}
+ .app-shell .plots .plant-label{padding:4px 2px}
+ .app-shell .plots .plant-label strong{font-size:clamp(9px,2.5vw,12px)}
+ .app-shell .plots .plant-label small{font-size:9px;line-height:1.15;margin:2px 0;overflow-wrap:anywhere}
+ .app-shell .plots .plant-label .meter{margin-top:3px;height:4px}
+}
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -623,7 +664,7 @@ function render(){
   const unlocked=catalog.filter(d=>S.seen.includes(d.id)).length;
   v.innerHTML=`<div class="panel"><h2>Botanical journal</h2><div class="journal-progress"><strong>${unlocked} / ${catalog.length} discovered</strong><small>Mature a plant to discover it.</small></div><div class="meter"><i style="width:${unlocked/catalog.length*100}%"></i></div></div>${groups.map(([name])=>`<section class="journal-group"><h3>${name}</h3><div class="journal-grid">${catalog.filter(d=>d.group===name).map(d=>{const found=S.seen.includes(d.id);return `<div class="journal-entry ${found?'discovered':''}"><span class="journal-mark" aria-label="${found?'Discovered':'Not discovered'}">${found?'✓':'○'}</span><div><strong>${d.name}</strong><small>${duration(d.time)} · ${rarityNames[d.tier]}</small></div></div>`}).join('')}</div></section>`).join('')}`;
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 42 · Responsive frame</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 43 · Compact five-column garden</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}

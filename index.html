@@ -96,6 +96,29 @@ button.toss-button{background:linear-gradient(165deg,#d58e7288,#9c4c3d99),var(--
  .app-shell .tab-bar nav{grid-template-columns:repeat(3,minmax(0,1fr))}
  .app-shell .tab-bar nav button{flex-direction:row;gap:4px}
 }
+
+.garden-pager{display:inline-flex;align-items:center;gap:5px;margin-right:auto;white-space:nowrap}
+.app-shell .garden-tools .page-arrow{min-width:36px;min-height:35px;padding:1px 9px;font:700 26px/1 var(--serif);border-radius:8px;background:linear-gradient(150deg,#fff8dc50,#9b692820),var(--control-material) center/150px}
+.app-shell .garden-tools .page-arrow:disabled{opacity:.42;filter:saturate(.6)}
+.page-number{font-size:12px;font-weight:700;color:#303d27;background:var(--parchment) center/160px;padding:7px 8px;border:1px solid #ab986a;border-radius:7px;box-shadow:0 2px 3px #25351f32}
+.legacy-plants{margin-top:12px}
+@media(max-width:560px){.garden-pager{gap:4px}.app-shell .garden-tools .page-arrow{min-width:31px;min-height:32px;padding:1px 7px;font-size:23px}.page-number{font-size:10px;padding:6px}}
+.app-shell .garden-tools .page-arrow{min-width:38px;min-height:36px;padding:3px 6px}
+.app-shell .garden-tools .page-arrow .action-icon{width:28px;height:28px;filter:drop-shadow(0 1px 1px #51331066)}
+@media(max-width:560px){.app-shell .garden-tools .page-arrow{padding:2px 4px;min-width:33px;min-height:32px}.app-shell .garden-tools .page-arrow .action-icon{width:25px;height:25px}}
+
+/* Full-viewport main frame; content may grow vertically rather than being clipped. */
+html,body{width:100%;min-height:100%}
+body{min-height:100vh;min-height:100dvh}
+main{display:flex;flex-direction:column;width:100%;max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:clamp(6px,1vw,16px)}
+.app-shell.scene{width:100%;min-width:0;min-height:0;flex:1 0 auto;padding:clamp(8px,1.2vw,20px)}
+.app-shell #view{flex:1 0 auto;min-width:0}
+.app-shell .garden-page{flex:1 0 auto;min-height:0}
+.app-shell .destination-view{min-height:0}
+.app-shell .plots{padding-top:clamp(12px,5vh,45px)}
+.app-shell.scene:before{background-size:cover;background-position:center center}
+@media(max-width:560px){main{padding:6px}.app-shell.scene{padding:8px;border-radius:17px}.app-shell .plots{padding-top:clamp(10px,4vh,30px)}}
+@media(max-width:300px){.app-shell .plots{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main aria-label="Glam Garden"><div id="appShell" class="app-shell scene"><div class="tab-bar"><nav id="nav" aria-label="Garden navigation"></nav><strong id="coins" aria-label="Coin balance"></strong></div><div id="notice" role="status"></div><div id="view"></div></div></main><dialog id="detail"></dialog><dialog id="potPicker" aria-label="Choose an indoor plant pot" oncancel="potPending=null"></dialog><dialog id="decorPreview" aria-label="Background preview"></dialog><script>
 const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tulip,Daffodil,Sunflower,Snapdragon,Anemone,Peony,Dahlia,Ranunculus,Hydrangea,Lavender,Rose,Iris,Lily,Delphinium,Foxglove,Hollyhock,Aster,Chrysanthemum,Carnation,Geranium,Verbena,Salvia,Coreopsis,Coneflower,Primrose,Forget-me-not,Sweet pea,Begonia,Fuchsia,Columbine,Bleeding heart,Hellebore,Gladiolus,Scabiosa'],['Exotic flowers','Chocolate cosmos,Black bat flower,Passionflower,Jade vine,Ghost orchid,Queen of the Night,Slipper orchid,Middlemist Red,Blue poppy,Protea,Bird of paradise,Lotus,Frangipani,Hibiscus,Flame lily,Blue passionflower,Spider lily,Parrot tulip,Black iris,Moonflower,Moonveil Orchid,Aurora Rose,Celestial Lotus,Phoenix Lily,Prism Blossom'],['Houseplants','Pothos,Snake plant,Spider plant,Peace lily,Monstera,ZZ plant,African violet,Calathea,Fittonia,Prayer plant,Rubber plant,Chinese evergreen,String of pearls,Burro tail,Aloe,Jade plant,Bonsai,Venus flytrap,Pitcher plant,Alocasia,Philodendron,Pink Princess,Monstera Albo,Thai Constellation,Anthurium'],['Crops','Microgreens,Basil,Lettuce,Carrot,Radish,Tomato,Strawberry,Pepper,Pumpkin,Blueberry']];const colors=['#f7e8b1','#ffae43','#a98be8','#ed82b4','#ef6869','#7fa9ed','#f8f1dc'];
 // Every higher rarity occupies a strictly longer growth-time band. Each time band carries a larger
@@ -159,15 +182,39 @@ function newCare(d){return {hp:100,water:(d.moisture.min+d.moisture.max)/2,ferti
 const careSeconds=v=>Number.isFinite(v)?Math.max(0,v):0;
 let catalog=groups.flatMap(([group,names],g)=>names.split(',').map((name,i)=>{let tier=g===1?Math.min(4,2+Math.floor(i/9)):Math.min(3,Math.floor(i/(g===2?7:12)));let time=[30,120,300,900,1800,3600,10800,21600,43200,86400,172800,259200,432000,604800][Math.min(13,g===1?6+Math.floor(i/3):g===3?Math.floor(i/2):Math.floor(i/3))];let legacyTime=time;time=balancedTime(tier,time);const [price,payout]=economySchedule[time];return {id:g+'-'+i,name,group,tier,time,legacyTime,price,payout,moisture:moistureProfile(name,g,i),feeding:feedingProfile(name,g,i),color:colors[(i+g)%colors.length],botany:botanicalProfiles[name],indoor:g===2,light:35+i*17%60}}));catalog.unshift({id:"0-40",name:"Dandelion",group:"Outdoor flowers",tier:0,time:60,legacyTime:60,price:0,payout:1,moisture:moistureProfile("Dandelion",0,40),feeding:feedingProfile("Dandelion",0,40),color:"#ffd43b",botany:botanicalProfiles["Dandelion"],indoor:false,light:50});let by=id=>catalog.find(x=>x.id===id);let S;try{S=JSON.parse(localStorage.botanical)}catch{};S=S||{coins:100,plants:[],seen:[],plots:{Garden:1,Indoor:0},theme:0,stock:{},last:Date.now()};function migrateEconomy(){if(S.economyVersion===1)return;for(const p of S.plants){const d=by(p.id);if(d)p.age=Math.max(0,Math.min(d.time,(Number(p.age)||0)/d.legacyTime*d.time));}S.economyVersion=1;}migrateEconomy();
 // Plot ownership and expansion prices progress independently in each area.
-const plotRooms=['Garden','Indoor'];
+const plotRooms=['Garden','Indoor'],PLOTS_PER_PAGE=10,MAX_PAGES=5,MAX_PLOTS=PLOTS_PER_PAGE*MAX_PAGES;
+const roomPages={Garden:0,Indoor:0};
+let seedTarget=null;
+function normalizePlotSlots(room){
+ const plants=S.plants.filter(p=>p.room===room),used=new Set(),unassigned=[];
+ for(const p of plants){if(Number.isSafeInteger(p.plotSlot)&&p.plotSlot>=0&&p.plotSlot<Math.max(MAX_PLOTS,plants.length)&&!used.has(p.plotSlot))used.add(p.plotSlot);else unassigned.push(p);}
+ let next=0;for(const p of unassigned){while(used.has(next))next++;p.plotSlot=next;used.add(next);}
+}
+function pageCount(room){return Math.max(1,Math.min(MAX_PAGES,Math.ceil(roomCapacity(room)/PLOTS_PER_PAGE)))}
+function currentPage(room){return roomPages[room]=Math.max(0,Math.min(pageCount(room)-1,roomPages[room]||0))}
+function pagePlants(room){normalizePlotSlots(room);const start=currentPage(room)*PLOTS_PER_PAGE,end=Math.min(start+PLOTS_PER_PAGE,roomCapacity(room));return S.plants.filter(p=>p.room===room&&p.plotSlot>=start&&p.plotSlot<end).sort((a,b)=>a.plotSlot-b.plotSlot)}
+function firstFreeSlot(room,preferred=null){
+ normalizePlotSlots(room);
+ const capacity=roomCapacity(room),used=new Set(S.plants.filter(p=>p.room===room).map(p=>p.plotSlot));
+ if(used.size>=capacity)return -1;
+ const available=i=>Number.isInteger(i)&&i>=0&&i<capacity&&!used.has(i);
+ if(available(preferred))return preferred;
+ const start=currentPage(room)*PLOTS_PER_PAGE;
+ for(let i=start;i<Math.min(start+PLOTS_PER_PAGE,capacity);i++)if(available(i))return i;
+ for(let i=0;i<capacity;i++)if(available(i))return i;
+ return -1;
+}
+function focusPlot(room,slot){roomPages[room]=Math.floor(slot/PLOTS_PER_PAGE);seedTarget=null;}
+function changeGardenPage(direction){if(!plotRooms.includes(tab))return;roomPages[tab]=Math.max(0,Math.min(pageCount(tab)-1,currentPage(tab)+direction));seedTarget=null;render();}
+
 function normalizePlots(){
  const prior=S.plots&&typeof S.plots==='object'?S.plots:null;
  const plots={};
  for(const room of plotRooms){
   const existing=prior?.[room];const fallback=room==='Garden'?1:0;
-  plots[room]=Number.isSafeInteger(existing)&&existing>=fallback?existing:fallback;
+  plots[room]=Number.isSafeInteger(existing)&&existing>=fallback?Math.min(MAX_PLOTS,existing):fallback;
  }
- S.plots=plots;delete S.slots;
+ S.plots=plots;delete S.slots;for(const room of plotRooms){normalizePlotSlots(room);currentPage(room);}seedTarget=null;
 }
 normalizePlots();
 function roomCapacity(room){return plotRooms.includes(room)?S.plots[room]:0}
@@ -179,6 +226,7 @@ const plotPrices={
 function plotCost(room){
  if(!plotRooms.includes(room))return Infinity;
  const count=roomCapacity(room),prices=plotPrices[room];
+ if(count>=MAX_PLOTS)return Infinity;
  if(count<prices.length)return prices[count];
  const cost=Math.ceil(prices[prices.length-1]*Math.pow(1.5,count-prices.length+1)/250)*250;
  return Number.isSafeInteger(cost)?cost:Infinity;
@@ -188,9 +236,9 @@ function buyPlot(room){
  const cost=plotCost(room);
  if(!Number.isFinite(cost))return msg('Your garden has reached the maximum plot expansion.');
  if(!money(cost))return;
- S.plots[room]++;save();msg((room==='Indoor'?'Indoor':'Outdoor')+' plot unlocked!');render();
+ S.plots[room]++;focusPlot(room,S.plots[room]-1);save();msg((room==='Indoor'?'Indoor':'Outdoor')+' plot unlocked!');render();
 }
-function openSeedMarket(){tab='Market';render();}
+function openSeedMarket(slot){seedTarget=plotRooms.includes(tab)&&Number.isInteger(slot)?{room:tab,slot}:null;tab='Market';render();}
 let tab='Garden',selected=null,sceneArea='Garden';
 const decorCatalog={"Garden":[{"id":"garden-default","name":"Original Garden","description":"Your original outdoor growing space.","price":0,"rarity":"Starter","image":"decor/starter-garden.webp"},{"id":"garden-01","name":"Sunny Allotment","description":"Sunlit earth paths, terracotta planters and a rustic boundary.","price":1000,"rarity":"Everyday","image":"decor/garden-01.webp"},{"id":"garden-02","name":"Cottage Blooms","description":"An English cottage, climbing roses and overflowing borders.","price":2000,"rarity":"Everyday","image":"decor/garden-02.webp"},{"id":"garden-03","name":"Birchwood Clearing","description":"Silver birches, moss and soft woodland light.","price":3500,"rarity":"Everyday","image":"decor/garden-03.webp"},{"id":"garden-04","name":"Mediterranean Terrace","description":"Whitewashed walls, blue ceramics and terracotta paving.","price":5000,"rarity":"Everyday","image":"decor/garden-04.webp"},{"id":"garden-05","name":"Autumn Orchard","description":"Golden foliage, apple trees and old stone walls.","price":7500,"rarity":"Everyday","image":"decor/garden-05.webp"},{"id":"garden-06","name":"Zen Retreat","description":"Raked gravel, a red maple and a quiet koi pond.","price":10000,"rarity":"Charming","image":"decor/garden-06.webp"},{"id":"garden-07","name":"Cherry Blossom Grove","description":"Pink sakura canopies and winding stone paths.","price":12500,"rarity":"Charming","image":"decor/garden-07.webp"},{"id":"garden-08","name":"Coastal Clifftop","description":"Sea views, coastal wildflowers and weathered fencing.","price":15000,"rarity":"Charming","image":"decor/garden-08.webp"},{"id":"garden-09","name":"Lavender Country","description":"Purple lavender fields by a stone farmhouse.","price":20000,"rarity":"Charming","image":"decor/garden-09.webp"},{"id":"garden-10","name":"Tropical Cascade","description":"Palm-framed waterfalls and lush tropical borders.","price":25000,"rarity":"Charming","image":"decor/garden-10.webp"},{"id":"garden-11","name":"Desert Oasis","description":"Sculptural cacti, sandstone cliffs and sunset.","price":30000,"rarity":"Rare","image":"decor/garden-11.webp"},{"id":"garden-12","name":"Secret Garden","description":"A Victorian brick enclosure, iron gate and mossy fountain.","price":35000,"rarity":"Rare","image":"decor/garden-12.webp"},{"id":"garden-13","name":"Moonlit Garden","description":"Night-blooming flowers, fireflies and a luminous moon.","price":40000,"rarity":"Rare","image":"decor/garden-13.webp"},{"id":"garden-14","name":"Rainbow Meadow","description":"Colorful wildflowers beneath a brilliant rainbow.","price":50000,"rarity":"Rare","image":"decor/garden-14.webp"},{"id":"garden-15","name":"Alpine Retreat","description":"Snow-capped peaks, evergreen trees and mountain stonework.","price":60000,"rarity":"Rare","image":"decor/garden-15.webp"},{"id":"garden-16","name":"Fairy Mushroom Grove","description":"Enchanted woodland mushrooms, moss and tiny lanterns.","price":65000,"rarity":"Luxury","image":"decor/garden-16.webp"},{"id":"garden-17","name":"Palace Parterre","description":"Grand formal flowerbeds, fountains and marble statues.","price":70000,"rarity":"Luxury","image":"decor/garden-17.webp"},{"id":"garden-18","name":"Lotus Lagoon","description":"Pink lotus, lily pads and a bridge over a tranquil lagoon.","price":80000,"rarity":"Luxury","image":"decor/garden-18.webp"},{"id":"garden-19","name":"Crystal Sanctuary","description":"Sparkling amethyst clusters, a stream and iridescent blooms.","price":90000,"rarity":"Luxury","image":"decor/garden-19.webp"},{"id":"garden-20","name":"Bioluminescent Forest","description":"Luminous turquoise and violet plants beneath ancient trees.","price":100000,"rarity":"Luxury","image":"decor/garden-20.webp"},{"id":"garden-21","name":"Golden Sun Temple","description":"Honey-toned stone columns, golden channels and sunflowers.","price":125000,"rarity":"Legendary","image":"decor/garden-21.webp"},{"id":"garden-22","name":"Winter Wonderland","description":"Icy arches, snow-covered evergreens and warm lanterns.","price":150000,"rarity":"Legendary","image":"decor/garden-22.webp"},{"id":"garden-23","name":"Floating Sky Garden","description":"Garden terraces and waterfalls floating over the clouds.","price":175000,"rarity":"Legendary","image":"decor/garden-23.webp"},{"id":"garden-24","name":"Astral Garden","description":"Moonstones and luminous flowers beneath a sweeping nebula.","price":200000,"rarity":"Legendary","image":"decor/garden-24.webp"},{"id":"garden-25","name":"Rainbow Palace","description":"Opal castle arches, a rainbow waterfall and a pastel aurora.","price":250000,"rarity":"Legendary","image":"decor/garden-25.webp"}],"Indoor":[{"id":"indoor-default","name":"Original Sunroom","description":"Your original indoor growing space.","price":0,"rarity":"Starter","image":"decor/starter-sunroom.webp"},{"id":"indoor-01","name":"Sunny Apartment","description":"Oak floors, bright windows and simple woven baskets.","price":1000,"rarity":"Everyday","image":"decor/indoor-01.webp"},{"id":"indoor-02","name":"Farmhouse Nook","description":"Wooden shelves, terracotta pots and checked curtains.","price":2000,"rarity":"Everyday","image":"decor/indoor-02.webp"},{"id":"indoor-03","name":"Nordic Sunroom","description":"Pale birch, clean white walls and natural light.","price":3500,"rarity":"Everyday","image":"decor/indoor-03.webp"},{"id":"indoor-04","name":"Bohemian Studio","description":"Macramé, colorful textiles and filtered sunlight.","price":5000,"rarity":"Everyday","image":"decor/indoor-04.webp"},{"id":"indoor-05","name":"Botanical Study","description":"Polished walnut, antique botanical prints and brass lamps.","price":7500,"rarity":"Everyday","image":"decor/indoor-05.webp"},{"id":"indoor-06","name":"Pastel Retro Room","description":"Mint, pink and apricot decor with vintage furnishings.","price":10000,"rarity":"Charming","image":"decor/indoor-06.webp"},{"id":"indoor-07","name":"Mediterranean Atrium","description":"Stucco arches, cobalt ceramics and terracotta tile.","price":12500,"rarity":"Charming","image":"decor/indoor-07.webp"},{"id":"indoor-08","name":"Tatami Conservatory","description":"Shoji screens, bamboo and a serene Japanese interior.","price":15000,"rarity":"Charming","image":"decor/indoor-08.webp"},{"id":"indoor-09","name":"Urban Loft","description":"Exposed brick, high factory windows and pendant lights.","price":20000,"rarity":"Charming","image":"decor/indoor-09.webp"},{"id":"indoor-10","name":"Ocean Veranda","description":"Whitewashed timber and a panoramic sea view.","price":25000,"rarity":"Charming","image":"decor/indoor-10.webp"},{"id":"indoor-11","name":"Orchid Salon","description":"French provincial molding, gilded mirrors and elegant windows.","price":30000,"rarity":"Rare","image":"decor/indoor-11.webp"},{"id":"indoor-12","name":"Moroccan Riad","description":"Intricate zellige mosaics, carved arches and a fountain.","price":35000,"rarity":"Rare","image":"decor/indoor-12.webp"},{"id":"indoor-13","name":"Victorian Conservatory","description":"Soaring iron and glass arches with lush palms.","price":40000,"rarity":"Rare","image":"decor/indoor-13.webp"},{"id":"indoor-14","name":"Rainforest Atrium","description":"Tropical foliage and an indoor waterfall under glass.","price":50000,"rarity":"Rare","image":"decor/indoor-14.webp"},{"id":"indoor-15","name":"Art Deco Penthouse","description":"Black and gold geometry and a glittering skyline.","price":60000,"rarity":"Rare","image":"decor/indoor-15.webp"},{"id":"indoor-16","name":"Witch’s Greenhouse","description":"Hanging herbs, golden lanterns and a midnight window.","price":65000,"rarity":"Luxury","image":"decor/indoor-16.webp"},{"id":"indoor-17","name":"Royal Orangery","description":"Renaissance columns and marble checkerboard flooring.","price":70000,"rarity":"Luxury","image":"decor/indoor-17.webp"},{"id":"indoor-18","name":"Underwater Conservatory","description":"A vast ocean window overlooking coral and fish.","price":80000,"rarity":"Luxury","image":"decor/indoor-18.webp"},{"id":"indoor-19","name":"Solarpunk Greenhouse","description":"Graceful glass curves and advanced plant-grow lighting.","price":90000,"rarity":"Luxury","image":"decor/indoor-19.webp"},{"id":"indoor-20","name":"Crystal Cavern","description":"Amethyst and quartz formations beside blue water.","price":100000,"rarity":"Luxury","image":"decor/indoor-20.webp"},{"id":"indoor-21","name":"Alpine Glass Lodge","description":"A warm hearth and panoramic snowy mountain views.","price":125000,"rarity":"Legendary","image":"decor/indoor-21.webp"},{"id":"indoor-22","name":"Celestial Observatory","description":"A royal observatory with a spectacular view of Saturn.","price":150000,"rarity":"Legendary","image":"decor/indoor-22.webp"},{"id":"indoor-23","name":"Cloud Conservatory","description":"A golden glass dome suspended above pearlescent clouds.","price":175000,"rarity":"Legendary","image":"decor/indoor-23.webp"},{"id":"indoor-24","name":"Botanical Ballroom","description":"Baroque pink-and-gold architecture and crystal chandeliers.","price":200000,"rarity":"Legendary","image":"decor/indoor-24.webp"},{"id":"indoor-25","name":"Interstellar Greenhouse","description":"A crystalline dome with breathtaking galaxies and luminous planters.","price":250000,"rarity":"Legendary","image":"decor/indoor-25.webp"}]};
 let decorArea='Garden',decorFilter='all';
@@ -507,17 +555,20 @@ function confirmPot(){
  if(q.mode!=='repot'&&roomUsed('Indoor')>=roomCapacity('Indoor'))return error('No free indoor plots.');
  if(q.mode==='plant'&&!growingAreas(d).includes('Indoor'))return error('This seed cannot grow indoors.');
  if(q.mode==='propagate'&&p.age<d.time)return error('Wait until this plant is mature.');
+ const slot=q.mode==='repot'?p.plotSlot:firstFreeSlot('Indoor',q.mode==='plant'&&seedTarget?.room==='Indoor'?seedTarget.slot:null);
+ if(q.mode!=='repot'&&slot<0)return error('No free indoor plots.');
  const total=(q.mode==='plant'?d.price:0)+potSelectionCost();
  if(S.coins<total)return error('Not enough coins for this selection.');
  S.coins-=total;
  const pot={potDesign:design.id,potColor:color};
  if(q.mode==='repot')Object.assign(p,pot);
- else if(q.mode==='propagate')S.plants.push({...p,...pot,key:Date.now()+Math.random(),age:0,...newCare(d)});
- else S.plants.push({key:Date.now()+Math.random(),id:d.id,room:'Indoor',variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d),...pot});
+ else if(q.mode==='propagate')S.plants.push({...p,...pot,plotSlot:slot,key:Date.now()+Math.random(),age:0,...newCare(d)});
+ else S.plants.push({key:Date.now()+Math.random(),id:d.id,room:'Indoor',plotSlot:slot,variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d),...pot});
+ if(q.mode==='plant')focusPlot('Indoor',slot);else if(q.mode==='propagate')seedTarget=null;
  cancelPot();save();tab='Indoor';render();if(q.mode!=='plant')inspect(p.key);
 }
 function growingAreas(d){return d.group==='Exotic flowers'?['Garden','Indoor']:d.indoor?['Indoor']:['Garden']}
-function plant(id,room){let d=by(id);if(!d)return;const areas=growingAreas(d);room=room??areas[0];if(!areas.includes(room))return msg('This plant cannot grow in that area.');if(roomUsed(room)>=roomCapacity(room))return msg('No free '+(room==='Indoor'?'indoor':'outdoor')+' plots. Purchase one in '+room+' first.');if(room==='Indoor'){openPotPicker('plant',id);return;}if(!money(d.price))return;S.plants.push({key:Date.now()+Math.random(),id,room,variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d)});save();tab=room;render()}
+function plant(id,room){let d=by(id);if(!d)return;const areas=growingAreas(d);room=room??areas[0];if(!areas.includes(room))return msg('This plant cannot grow in that area.');if(roomUsed(room)>=roomCapacity(room))return msg('No free '+(room==='Indoor'?'indoor':'outdoor')+' plots. Purchase one in '+room+' first.');if(room==='Indoor'){openPotPicker('plant',id);return;}const slot=firstFreeSlot(room,seedTarget?.room===room?seedTarget.slot:null);if(slot<0)return msg('No free plots.');if(!money(d.price))return;S.plants.push({key:Date.now()+Math.random(),id,room,plotSlot:slot,variant:usesEarlyColor(d)?null:pickBloom(d),age:0,...newCare(d)});focusPlot(room,slot);save();tab=room;render()}
 function duration(s){return s<60?Math.ceil(s)+'s':s<3600?Math.ceil(s/60)+'m':s<86400?(s/3600).toFixed(1)+'h':(s/86400).toFixed(1)+'d'}const tabs=[['Garden','garden'],['Indoor','indoor'],['Market','market'],['Decor','decor'],['Journal','journal'],['Settings','settings']];
 function uiIcon(name){return '<img class="action-icon" src="art/ui/'+(name==='coin'?'coin':'action-'+name)+'.webp" alt="" aria-hidden="true">'}
 let lastNavTab=null,marketFilter='All',marketQuery='',marketLimit=18;
@@ -535,7 +586,7 @@ function refreshGarden(){
  if(tab!=='Garden'&&tab!=='Indoor')return;
  const root=$('view');
  if(!root.querySelectorAll)return render();
- const cards=[...root.querySelectorAll('[data-plant-key]')],plants=S.plants.filter(p=>p.room===tab);
+ const cards=[...root.querySelectorAll('[data-plant-key]')],plants=pagePlants(tab);
  if(cards.length!==plants.length||cards.some((el,i)=>Number(el.dataset.plantKey)!==plants[i].key))return render();
  cards.forEach((el,i)=>{
   const p=plants[i],d=by(p.id),status=plantStatus(p),signature=artSignature(p,d);
@@ -549,7 +600,7 @@ function render(){
  updateBalance();
  const changedTab=lastNavTab!==tab;
  if(changedTab){
-  $('nav').innerHTML=tabs.map(([t,symbol])=>`<button class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="tab='${t}';render()">${uiIcon(symbol)}<span>${t}</span></button>`).join('');
+  $('nav').innerHTML=tabs.map(([t,symbol])=>`<button class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="seedTarget=null;tab='${t}';render()">${uiIcon(symbol)}<span>${t}</span></button>`).join('');
   lastNavTab=tab;
   // All navigation tabs remain visible; no automatic horizontal scrolling needed.
  }
@@ -560,8 +611,10 @@ function render(){
  shell.style.setProperty('--scene-image',`url('${sceneBg.image}')`);
  v.className=(growing?'garden-view':'destination-view')+(changedTab?' view-enter':'');
  if(tab==='Garden'||tab==='Indoor'){
-  const ps=S.plants.filter(p=>p.room===tab),capacity=roomCapacity(tab),nextCost=plotCost(tab);
-  v.innerHTML=`<div class="garden-page"><div class="garden-tools"><div class="plot-count">${ps.length}/${capacity} plots used</div><button onclick="buyPlot('${tab}')" ${Number.isFinite(nextCost)?'':'disabled'}>${uiIcon('plot')}Buy ${tab==='Indoor'?'indoor':'outdoor'} plot · ${Number.isFinite(nextCost)?nextCost.toLocaleString()+' coins':'Maximum reached'}</button><button class="secondary" onclick="openDecor(tab)">${uiIcon('decor')}Change background</button></div><div class="plots">${ps.map(gardenPlant).join('')}${Array.from({length:Math.max(0,capacity-ps.length)},(_,index)=>`<button class="empty-plot" onclick="openSeedMarket()" aria-label="Plant a seed in plot ${ps.length+index+1}"><img class="plot-art" src="art/ui/plot-${tab==='Indoor'?'indoor':'garden'}.webp" alt=""><strong>Plant a seed</strong><small>Plot ${ps.length+index+1}</small></button>`).join('')}${ps.length>capacity?`<div class="plot-locked">You have ${ps.length-capacity} extra plant${ps.length-capacity===1?'':'s'} from your previous garden. Tend or sell them, or buy more plots before planting again.</div>`:capacity===0?'<div class="plot-locked">No indoor plots yet. Purchase your first indoor plot to start growing inside.</div>':''}</div></div>`;
+  const capacity=roomCapacity(tab),nextCost=plotCost(tab),page=currentPage(tab),pages=pageCount(tab),start=page*PLOTS_PER_PAGE,end=Math.min(start+PLOTS_PER_PAGE,capacity),ps=pagePlants(tab),slots=new Map(ps.map(p=>[p.plotSlot,p])),overflow=S.plants.filter(p=>p.room===tab&&p.plotSlot>=capacity);
+  const pager=pages>1?`<div class="garden-pager" aria-label="Garden pages"><button class="page-arrow" aria-label="Previous page" onclick="changeGardenPage(-1)" ${page===0?'disabled':''}>${uiIcon('arrow-left')}</button><span class="page-number">Page ${page+1} / ${pages}</span><button class="page-arrow" aria-label="Next page" onclick="changeGardenPage(1)" ${page===pages-1?'disabled':''}>${uiIcon('arrow-right')}</button></div>`:'';
+  v.innerHTML=`<div class="garden-page"><div class="garden-tools">${pager}<div class="plot-count">${roomUsed(tab)}/${capacity} plots used</div><button onclick="buyPlot('${tab}')" ${Number.isFinite(nextCost)?'':'disabled'}>${uiIcon('plot')}${Number.isFinite(nextCost)?'Buy '+(tab==='Indoor'?'indoor':'outdoor')+' plot · '+nextCost.toLocaleString()+' coins':'All 50 plots unlocked'}</button><button class="secondary" onclick="openDecor(tab)">${uiIcon('decor')}Change background</button></div><div class="plots">${Array.from({length:Math.max(0,end-start)},(_,index)=>{const slot=start+index,p=slots.get(slot);return p?gardenPlant(p):`<button class="empty-plot" onclick="openSeedMarket(${slot})" aria-label="Plant a seed in plot ${slot+1}"><img class="plot-art" src="art/ui/plot-${tab==='Indoor'?'indoor':'garden'}.webp" alt=""><strong>Plant a seed</strong><small>Plot ${slot+1}</small></button>`}).join('')}${capacity===0?'<div class="plot-locked">No indoor plots yet. Purchase your first indoor plot to start growing inside.</div>':''}</div>${overflow.length&&page===pages-1?`<details class="panel legacy-plants"><summary>Extra plants from your previous garden (${overflow.length})</summary><p>Tend or sell these plants to make room.</p><div class="actions">${overflow.map(p=>`<button onclick="inspect(${p.key})">${by(p.id).name}</button>`).join('')}</div></details>`:''}</div>`;
+
  }else if(tab==='Market'){
   v.innerHTML=`<div class="panel"><h2>Garden supplies</h2><div id="supplyMarket" class="supply-market"></div></div><div class="panel"><div class="market-heading"><h2>Seed & plant nursery</h2><div class="market-controls"><input id="seedSearch" type="search" aria-label="Search plants" placeholder="Find a plant…" oninput="setMarketSearch(this.value)"><select id="filter" aria-label="Plant category" onchange="setMarketFilter(this.value)"><option>All</option>${groups.map(g=>`<option>${g[0]}</option>`).join('')}</select></div></div><div id="marketCount" class="results-count"></div></div><div class="shop" id="stock"></div><div class="market-more" id="marketMore"><button onclick="moreSeeds()">Show more plants</button></div>`;
   $('seedSearch').value=marketQuery;$('filter').value=marketFilter;renderSupplies();market();
@@ -570,7 +623,7 @@ function render(){
   const unlocked=catalog.filter(d=>S.seen.includes(d.id)).length;
   v.innerHTML=`<div class="panel"><h2>Botanical journal</h2><div class="journal-progress"><strong>${unlocked} / ${catalog.length} discovered</strong><small>Mature a plant to discover it.</small></div><div class="meter"><i style="width:${unlocked/catalog.length*100}%"></i></div></div>${groups.map(([name])=>`<section class="journal-group"><h3>${name}</h3><div class="journal-grid">${catalog.filter(d=>d.group===name).map(d=>{const found=S.seen.includes(d.id);return `<div class="journal-entry ${found?'discovered':''}"><span class="journal-mark" aria-label="${found?'Discovered':'Not discovered'}">${found?'✓':'○'}</span><div><strong>${d.name}</strong><small>${duration(d.time)} · ${rarityNames[d.tier]}</small></div></div>`}).join('')}</div></section>`).join('')}`;
  }else{
-  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 39 · Simplified care guides</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
+  v.innerHTML=`<div class="panel setting-box"><h2>Garden settings</h2><small class="muted">Layout revision 42 · Responsive frame</small><p>Growth and neglect continue while the app is closed. Plant death is permanent.</p><div class="settings-actions"><div><h3>Save your garden</h3><p class="muted">Export a backup of your plants, coins, supplies and purchases.</p><button onclick="exportSave()">Export save</button></div><label>Import save <input type="file" accept=".json" onchange="importSave(this)"></label></div></div>`;
  }
 }
 function setMarketFilter(value){marketFilter=value;marketLimit=18;market()}
@@ -627,7 +680,7 @@ function care(a){
   applied=a;
  }
  else if(a==='sell'){if(p.age<d.time)return;S.coins+=value(p,d);S.plants=S.plants.filter(x=>x!==p);$('detail').close();save();render();return}
- else if(a==='propagate'){if(p.age<d.time)return;if(p.room==='Indoor'&&roomUsed(p.room)<roomCapacity(p.room)){openPotPicker('propagate',p.key);return}if(roomUsed(p.room)<roomCapacity(p.room)){S.plants.push({...p,key:Date.now()+Math.random(),age:0,...newCare(d)});msg('Cutting planted.')}else return careFeedback('No free space.')}
+ else if(a==='propagate'){if(p.age<d.time)return;if(p.room==='Indoor'&&roomUsed(p.room)<roomCapacity(p.room)){openPotPicker('propagate',p.key);return}if(roomUsed(p.room)<roomCapacity(p.room)){const slot=firstFreeSlot(p.room);if(slot<0)return careFeedback('No free space.');S.plants.push({...p,plotSlot:slot,key:Date.now()+Math.random(),age:0,...newCare(d)});msg('Cutting planted.')}else return careFeedback('No free space.')}
  else return;
  save();render();inspect(selected);if(applied){if(supplyCatalog[applied])careFeedback(supplyCatalog[applied].name+' applied.');animateCare(applied)}
 }

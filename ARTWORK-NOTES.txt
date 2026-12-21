@@ -5,3 +5,7 @@ Artwork is original AI-generated watercolor-style illustration; disease and nutr
 Growth: 0–15%, 15–40%, 40–75%, 75–99%, 100%. Mature plants show dedicated affliction images; immature plants retain the appropriate growth artwork with a subdued color treatment during illness. The seed-head is a bonus asset, not a new mechanic. No catalog or save data was changed.
 Review sheet: art/dandelion/gallery.html
 Botanical references: https://blogs.cornell.edu/weedid/dandelion/ ; https://extension.umn.edu/yard-and-garden-insects/spider-mites ; https://extension.umn.edu/yard-and-garden-insects/aphids ; https://hortsense.cahnrs.wsu.edu/fact-sheet/common-cultural-fertilizer-burn/
+
+ENGLISH DAISY (catalog 0-0)
+16 transparent 680×680 PNGs, including the five growth stages, all six named afflictions, dehydration, severe deterioration, death and two bonus illustrations (alternate mature and dusk). Bonuses are assets only and do not introduce timing mechanics. Gallery: art/daisy/gallery.html. Mature health images are dedicated; immature plants retain their stage silhouette.
+References: https://plants.ces.ncsu.edu/plants/bellis-perennis/ ; https://ipm.ucanr.edu/weeds-identification-gallery/english-daisy/ ; https://hortsense.cahnrs.wsu.edu/fact-sheet/common-cultural-fertilizer-burn/

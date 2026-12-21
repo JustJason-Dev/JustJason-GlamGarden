@@ -21,3 +21,8 @@ GARDEN PETUNIA (catalog 0-3)
 
 ZINNIA (catalog 0-4)
 16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, pink and orange bonus artwork. Pests deliberately enlarged for display readability. Gallery: art/zinnia/gallery.html. Early afflictions retain stage silhouettes; bonus colors do not change gameplay. References: https://plants.ces.ncsu.edu/plants/zinnia-elegans/ ; https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-minnesota/yard-and-garden-problems/powdery-mildew-flower-garden
+
+GARDEN COSMOS (catalog 0-5)
+16 transparent 680×680 PNGs: five growth stages, six named afflictions, dehydration, severe deterioration, death, white and raspberry bonus artwork. Pests deliberately enlarged for display readability. Gallery: art/cosmos/gallery.html. Early afflictions retain stage silhouettes; bonus colors do not change gameplay. References: https://extension.okstate.edu/programs/plant-id/plant-profiles/cosmos ; https://ask.ifas.ufl.edu/publication/fp149
+
+ALIGNMENT: All 111 existing watercolor sprites were re-centered by their soil footprint and aligned to a common ground baseline (approx. y=650 on 680-pixel transparent canvases). Growth stage sizes still increase. The developing zinnia was included in the alignment pass.

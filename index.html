@@ -8,7 +8,7 @@ const groups=[['Outdoor flowers','Daisy,Marigold,Pansy,Petunia,Zinnia,Cosmos,Tul
 let artSerial=0;
 const dandelionStages=['01-sprout','02-young','03-developing','04-early-bloom','05-mature'];
 const dandelionAfflictions={'Root rot':'root-rot','Nutrient deficiency':'nutrient-deficiency','Fertilizer burn':'fertilizer-burn','Aphids':'aphids','Spider mites':'spider-mites','Powdery mildew':'powdery-mildew'};
-const paintedSpecies={'0-40':'dandelion','0-0':'daisy','0-1':'marigold','0-2':'pansy','0-3':'petunia','0-4':'zinnia'};
+const paintedSpecies={'0-40':'dandelion','0-0':'daisy','0-1':'marigold','0-2':'pansy','0-3':'petunia','0-4':'zinnia','0-5':'cosmos'};
 function paintedPlantArt(d,p){
   const progress=Math.max(0,Math.min(1,p.age/d.time)), health=p.hp??100;
   const stage=progress<.15?0:progress<.4?1:progress<.75?2:progress<1?3:4;
